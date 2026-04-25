@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="T&R Deutsch">
+<meta name="theme-color" content="#e85c1a">
+<meta name="description" content="Deutschkurs A2 für Tank und Rast Mitarbeiter">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Deutsch A2 — Tank und Rast</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   CSS VARIABLES & RESET
+═══════════════════════════════════════════ */
+:root {
+  --bg: #f4f6fb;
+  --bg2: #ffffff;
+  --bg3: #eef0f7;
+  --bg4: #e4e8f4;
+  --border: #dde2ef;
+  --border2: #c8cfdf;
+  --orange: #e85c1a;
+  --orange2: #f07040;
+  --yellow: #d4900a;
+  --green: #1a9e6e;
+  --red: #d42b3a;
+  --blue: #2c78d4;
+  --purple: #7b2d8b;
+  --white: #1a1d2e;
+  --muted: #7a82a0;
+  --muted2: #5a6280;
+  --gold: #c8930a;
+  --silver: #7a8a9a;
+  --bronze: #9a5a22;
+  /* Extra light-mode helpers */
+  --card-shadow: 0 1px 4px rgba(0,0,0,.08), 0 0 0 1px var(--border);
+  --header-bg: #1e2235;
+  --header-text: #f0f4ff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--white);font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;font-family:'Inter',sans-serif}
+input{font-family:'Inter',sans-serif}
+
+/* ═══════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════ */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* ═══════════════════════════════════════════
+   STARS / PARTICLES (reward)
+═══════════════════════════════════════════ */
+#confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+.confetti-piece{position:absolute;width:10px;height:10px;border-radius:2px;animation:confettiFall 2.5s ease-in forwards}
+@keyframes confettiFall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#1e2235;border:1px solid #2e3455;color:#f0f4ff;padding:14px 24px;border-radius:12px;font-size:15px;font-weight:500;z-index:10000;transition:transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════════════════
+   REWARD POPUP
+═══════════════════════════════════════════ */
+#reward-popup{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9998;backdrop-filter:blur(6px)}
+#reward-popup.show{display:flex}
+.reward-card{background:#1e2235;border:2px solid var(--gold);border-radius:24px;padding:40px;text-align:center;max-width:340px;width:90%;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 24px 80px rgba(0,0,0,.4)}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.reward-emoji{font-size:64px;margin-bottom:16px;display:block;animation:bounce 1s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.reward-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;color:#ffd166;margin-bottom:8px}
+.reward-msg{color:#a0a8c0;font-size:15px;margin-bottom:20px}
+.reward-points{font-family:'JetBrains Mono',monospace;font-size:28px;color:#06d6a0;font-weight:500;margin-bottom:24px}
+.reward-close{background:var(--orange);color:#000;border:none;padding:12px 32px;border-radius:10px;font-size:15px;font-weight:700;letter-spacing:1px;transition:.2s}
+.reward-close:hover{background:var(--orange2);transform:scale(1.05)}
+
+/* ═══════════════════════════════════════════
+   ── LOGIN SCREEN ──
+═══════════════════════════════════════════ */
+#screen-login{background:linear-gradient(135deg,#e8eeff 0%,#f4f6fb 60%,#fff0ea 100%);align-items:center;justify-content:center;padding:20px}
+.login-wrap{width:100%;max-width:420px}
+.login-logo{text-align:center;margin-bottom:40px}
+.login-logo .brand{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:4px;color:var(--orange)}
+.login-logo .sub{color:var(--muted);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.login-card{background:#ffffff;border:1px solid var(--border);border-radius:20px;padding:36px;box-shadow:0 4px 24px rgba(0,0,0,.1)}
+.login-card h2{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;margin-bottom:6px;color:var(--white)}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:28px}
+.login-tabs{display:flex;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:24px;gap:4px}
+.ltab{flex:1;background:none;border:none;color:var(--muted2);padding:9px;border-radius:8px;font-size:13px;font-weight:500;transition:.2s}
+.ltab.active{background:#ffffff;color:var(--white);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.field-label{font-size:12px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.field-input{width:100%;background:var(--bg3);border:1.5px solid var(--border);color:var(--white);padding:12px 14px;border-radius:10px;font-size:14px;outline:none;transition:.2s;margin-bottom:16px}
+.field-input:focus{border-color:var(--orange);background:#fff}
+.field-select{width:100%;background:var(--bg3);border:1.5px solid var(--border);color:var(--white);padding:12px 14px;border-radius:10px;font-size:14px;outline:none;margin-bottom:16px;appearance:none;cursor:pointer}
+.field-select:focus{border-color:var(--orange)}
+.login-btn{width:100%;background:var(--orange);color:#fff;border:none;padding:13px;border-radius:10px;font-size:15px;font-weight:700;letter-spacing:1px;transition:.2s;margin-top:4px}
+.login-btn:hover{background:var(--orange2);transform:translateY(-1px)}
+.login-err{color:var(--red);font-size:13px;text-align:center;margin-top:10px;display:none}
+.week-info{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.week-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   ── TEACHER DASHBOARD ──
+═══════════════════════════════════════════ */
+#screen-teacher{background:var(--bg)}
+.teacher-header{background:#1e2235;border-bottom:1px solid #2e3455;padding:16px 28px;display:flex;align-items:center;gap:16px}
+.teacher-header .logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:#ff7a45}
+.teacher-header h1{font-size:16px;font-weight:600;color:#f0f4ff}
+.teacher-header .logout{margin-left:auto;background:#2e3455;border:1px solid #3e4575;color:#9098c0;padding:7px 16px;border-radius:8px;font-size:13px;transition:.2s}
+.teacher-header .logout:hover{color:#ff6060;border-color:#ff6060}
+.teacher-main{max-width:1100px;margin:0 auto;padding:28px 20px}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:700px){.stats-row{grid-template-columns:1fr 1fr}}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.stat-card .sv{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500;margin-bottom:4px}
+.stat-card .sl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+/* SECTION */
+.t-section{margin-bottom:32px}
+.t-section-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--orange);margin-bottom:16px}
+
+/* WEEK CODE MANAGER */
+.week-manager{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.week-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:600px){.week-grid{grid-template-columns:1fr}}
+.wm-label{font-size:12px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.wm-input{width:100%;background:var(--bg3);border:1.5px solid var(--border);color:var(--white);padding:11px 14px;border-radius:9px;font-size:14px;outline:none;transition:.2s}
+.wm-input:focus{border-color:var(--orange)}
+.wm-btn{background:var(--orange);color:#fff;border:none;padding:11px 24px;border-radius:9px;font-size:13px;font-weight:700;transition:.2s}
+.wm-btn:hover{background:var(--orange2)}
+.wm-btn.danger{background:var(--bg3);color:var(--red);border:1px solid var(--red)}
+.wm-btn.danger:hover{background:var(--red);color:#fff}
+.current-codes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.code-tag{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:6px 12px;font-family:'JetBrains Mono',monospace;font-size:13px;display:flex;align-items:center;gap:8px}
+.code-tag .ct-label{color:var(--muted);font-size:11px}
+.code-tag .ct-val{color:var(--orange)}
+.code-tag .ct-del{background:none;border:none;color:var(--red);font-size:16px;padding:0;line-height:1;opacity:.6;transition:.2s}
+.code-tag .ct-del:hover{opacity:1}
+
+/* LEADERBOARD */
+.leaderboard{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.lb-header{display:grid;grid-template-columns:50px 1fr 80px 80px 80px 80px;gap:8px;padding:12px 20px;background:var(--bg3);border-bottom:2px solid var(--border);font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.lb-row{display:grid;grid-template-columns:50px 1fr 80px 80px 80px 80px;gap:8px;padding:14px 20px;border-bottom:1px solid var(--border);align-items:center;transition:.15s}
+.lb-row:last-child{border-bottom:none}
+.lb-row:hover{background:var(--bg)}
+.lb-row.rank-1{background:linear-gradient(90deg,rgba(255,215,0,.06),transparent)}
+.lb-row.rank-2{background:linear-gradient(90deg,rgba(192,192,192,.04),transparent)}
+.lb-row.rank-3{background:linear-gradient(90deg,rgba(205,127,50,.04),transparent)}
+.rank-badge{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;font-family:'JetBrains Mono',monospace}
+.rank-1 .rank-badge{background:rgba(255,215,0,.15);color:var(--gold)}
+.rank-2 .rank-badge{background:rgba(192,192,192,.15);color:var(--silver)}
+.rank-3 .rank-badge{background:rgba(205,127,50,.15);color:var(--bronze)}
+.rank-other .rank-badge{background:var(--bg3);color:var(--muted2)}
+.lb-name{font-weight:600;font-size:14px}
+.lb-name .badges{display:flex;gap:4px;margin-top:2px;flex-wrap:wrap}
+.badge-pill{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;background:var(--bg3);color:var(--muted2)}
+.badge-pill.gold{background:rgba(255,215,0,.15);color:var(--gold)}
+.badge-pill.fire{background:rgba(255,107,53,.15);color:var(--orange)}
+.badge-pill.star{background:rgba(74,149,239,.15);color:var(--blue)}
+.lb-num{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;text-align:center}
+.lb-num.green{color:var(--green)}
+.lb-num.red{color:var(--red)}
+.lb-num.yellow{color:var(--yellow)}
+.lb-num.blue{color:var(--blue)}
+
+/* STUDENT DETAIL GRID */
+.student-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:800px){.student-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.student-grid{grid-template-columns:1fr}}
+.student-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;transition:.2s;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.student-card:hover{border-color:var(--orange);transform:translateY(-2px)}
+.sc-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sc-avatar{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sc-info h3{font-size:14px;font-weight:600}
+.sc-info p{font-size:11px;color:var(--muted)}
+.sc-bars{display:flex;flex-direction:column;gap:6px}
+.sc-bar-wrap{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.sc-bar-bg{flex:1;height:5px;background:#e0e4ef;border-radius:3px;overflow:hidden}
+.sc-bar-fill{height:100%;border-radius:3px;transition:width .5s}
+.sc-bar-val{font-family:'JetBrains Mono',monospace;font-size:11px;min-width:30px;text-align:right}
+
+/* MODULE PROGRESS TABLE */
+.module-table{width:100%;border-collapse:collapse;background:var(--bg2);border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+.module-table th{background:var(--bg);color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+.module-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.module-table tr:last-child td{border-bottom:none}
+.module-table tr:hover td{background:var(--bg3);}
+.prog-mini{height:6px;background:#e0e4ef;border-radius:3px;overflow:hidden;width:120px}
+.prog-mini-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+
+/* ═══════════════════════════════════════════
+   ── STUDENT APP ──
+═══════════════════════════════════════════ */
+#screen-student{background:var(--bg);flex-direction:column}
+.stu-header{background:#1e2235;border-bottom:1px solid #2e3455;padding:0 20px;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:100}
+.stu-logo{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:#ff7a45;padding:14px 0;margin-right:20px;flex-shrink:0}
+.stu-nav{display:flex;flex:1;overflow-x:auto;scrollbar-width:none;gap:0}
+.stu-nav::-webkit-scrollbar{display:none}
+.snav-btn{background:none;border:none;color:#8090b8;font-size:12.5px;font-weight:500;padding:16px 14px;white-space:nowrap;border-bottom:3px solid transparent;transition:.2s}
+.snav-btn:hover{color:#f0f4ff}
+.snav-btn.active{color:#ff8c5a;border-bottom-color:#ff8c5a}
+.stu-user-info{margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0;padding-left:16px}
+.stu-points{background:#2e3455;border:1px solid #3e4575;border-radius:8px;padding:5px 12px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#ffd166;white-space:nowrap}
+.stu-streak{background:#2e3455;border:1px solid #3e4575;border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap;color:#f0f4ff}
+.stu-logout{background:none;border:none;color:#8090b8;font-size:18px;padding:4px}
+.stu-logout:hover{color:var(--red)}
+.stu-main{flex:1;max-width:860px;margin:0 auto;padding:28px 18px 80px;width:100%}
+
+/* STUDENT TABS */
+.stab{display:none}.stab.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* STUDENT DASHBOARD */
+.stu-dash-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:24px}
+@media(max-width:580px){.stu-dash-top{grid-template-columns:1fr 1fr}}
+.stu-stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stu-stat .val{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500;margin-bottom:3px}
+.stu-stat .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+/* MINI LEADERBOARD */
+.mini-lb{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:24px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.mini-lb-title{padding:14px 18px;border-bottom:1px solid var(--border);font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--orange);display:flex;align-items:center;gap:8px}
+.mlb-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);transition:.15s}
+.mlb-row:last-child{border-bottom:none}
+.mlb-row.me{background:#fff3ee}
+.mlb-rank{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;width:28px;text-align:center;flex-shrink:0}
+.mlb-avatar{font-size:20px;flex-shrink:0}
+.mlb-name{flex:1;font-size:14px;font-weight:500}
+.mlb-pts{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--orange)}
+
+/* BADGES DISPLAY */
+.badges-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+@media(max-width:500px){.badges-grid{grid-template-columns:repeat(3,1fr)}}
+.badge-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.badge-card.earned{border-color:var(--yellow);background:#fffbec}
+.badge-card.locked{opacity:.4}
+.badge-card .bi{font-size:28px;margin-bottom:6px}
+.badge-card .bn{font-size:11px;font-weight:600;color:var(--muted)}
+.badge-card.earned .bn{color:var(--yellow)}
+
+/* ─ SECTION HEADER ─ */
+.sh{display:flex;align-items:flex-end;gap:12px;margin-bottom:24px}
+.sn{font-family:'Bebas Neue',sans-serif;font-size:60px;color:var(--orange);line-height:1;opacity:.18}
+.si h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;line-height:1}
+.si p{color:var(--muted);font-size:12px;margin-top:3px}
+.slabel{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--orange);margin:22px 0 10px}
+hr.d{border:none;border-top:1px solid var(--border);margin:22px 0}
+
+/* ─ VOCAB TABLE ─ */
+.vt{width:100%;border-collapse:collapse;margin-bottom:18px}
+.vt thead th{background:#fff3ee;color:var(--orange);font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;padding:9px 12px;text-align:left;border-bottom:2px solid var(--orange)}
+.vt tbody tr{border-bottom:1px solid var(--border);transition:.15s}
+.vt tbody tr:hover{background:#fafbff}
+.vt td{padding:9px 12px;vertical-align:top}
+.vt .de{font-family:'JetBrains Mono',monospace;color:#1a1d2e;font-size:13px}
+.vt .ru{color:#5a6280;font-size:12px}
+.vt .kg{color:#8890a8;font-size:11px;font-style:italic}
+.vt .ex{color:#b07800;font-size:11px;margin-top:2px}
+
+/* ─ DIALOGUE ─ */
+.dial{background:#fff8f5;border:1px solid #f0d0c0;border-left:4px solid var(--orange);border-radius:0 10px 10px 0;padding:16px 20px;margin-bottom:16px}
+.dtitle{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--orange);margin-bottom:12px}
+.dline{margin-bottom:8px}
+.spk{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:1px;padding:2px 6px;border-radius:3px;margin-right:6px}
+.spk.k{background:var(--orange);color:#000}
+.spk.g{background:var(--yellow);color:#000}
+.lde{color:#1a1d2e;font-size:13px;margin-bottom:1px}
+.lru{color:#8890a8;font-size:11px}
+
+/* ─ GRAMMAR BOX ─ */
+.gbox{background:#fff;border:1px solid var(--border);border-top:3px solid var(--yellow);border-radius:10px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.gbox h3{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--yellow);margin-bottom:10px}
+.grule{font-family:'JetBrains Mono',monospace;font-size:12px;color:#1a1d2e;background:#f0f4ff;border-radius:5px;padding:7px 12px;margin-bottom:7px;border-left:3px solid var(--orange)}
+.gex{color:#5a6280;font-size:13px;margin-bottom:3px}.gex span{color:#b07800}
+
+/* ─ TIP ─ */
+.tip{background:#fffbec;border:1px solid #ffe0a0;border-left:4px solid var(--yellow);border-radius:7px;padding:11px 15px;margin-bottom:14px;font-size:13px;color:#5a4010}
+.tip strong{color:#b07800}
+
+/* ─ PHRASE ROW ─ */
+.pscen{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+.prow{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:7px 0;border-bottom:1px solid var(--border)}
+.prow:last-child{border-bottom:none}
+.pde{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#1a1d2e}
+.pru{font-size:12.5px;color:#5a6280}
+
+/* ─ COFFEE GRID ─ */
+.cgr3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:520px){.cgr3{grid-template-columns:1fr 1fr}}
+.cfc{background:#fff;border-radius:10px;padding:13px;border:1px solid var(--border);transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cfc:hover{border-color:var(--orange)}
+.cfc .ico{font-size:26px;margin-bottom:6px}
+.cfc .nm{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--yellow);font-weight:500}
+.cfc .ru2{font-size:11px;color:#888;margin-bottom:5px}
+.cfc .rec{font-size:11px;color:#6a7290;line-height:1.4}
+.cfc .say{font-size:10.5px;color:var(--orange);margin-top:6px;font-style:italic}
+
+/* CARDS */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.cgrid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card:hover{border-color:var(--border2)}
+.card-ico{font-size:24px;margin-bottom:7px}
+.card h3{font-size:11px;font-weight:600;color:var(--yellow);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.cde{font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e;margin-bottom:1px}
+.cru{font-size:11.5px;color:#5a6280;margin-bottom:6px}
+
+/* SCROLL X */
+.sx{overflow-x:auto}
+
+/* In-line selects inside exercise paragraphs */
+p .field-select {
+  background:#f4f6fb;
+  border:1.5px solid var(--border2);
+  color:var(--white);
+  padding:4px 8px;
+  border-radius:7px;
+  font-size:13px;
+  outline:none;
+  cursor:pointer;
+  margin:0 4px;
+  vertical-align:middle;
+}
+p .field-select:focus {border-color:var(--orange)}
+
+/* Reading text highlight */
+.read-highlight-nom{color:#2c5abd;font-weight:700}
+.read-highlight-akk{color:#b04010;font-weight:700}
+.read-highlight-dat{color:#0f6e4a;font-weight:700}
+
+/* ═══════════════════════════════════════════
+   EXERCISE ENGINE STYLES
+═══════════════════════════════════════════ */
+.ex-section{margin-bottom:32px}
+.ex-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ex-num{background:var(--orange);color:#000;font-family:'Bebas Neue',sans-serif;font-size:20px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;flex-shrink:0}
+.ex-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1.5px}
+.ex-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.ex-box{background:#fff;border-radius:12px;padding:20px;margin-bottom:12px;border:1px solid var(--border);transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ex-box.answered{border-color:var(--border2)}
+.ex-q{font-size:14px;font-weight:500;margin-bottom:14px;color:var(--white);line-height:1.7}
+.ex-q .hl{color:var(--yellow);font-family:'JetBrains Mono',monospace;font-size:13px}
+.ex-q .de-big{font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;display:block;margin:6px 0;padding:10px 14px;background:#f0f4ff;border-radius:7px;border-left:3px solid var(--orange)}
+
+/* MULTIPLE CHOICE */
+.mc-opts{display:flex;flex-direction:column;gap:8px}
+.mc-btn{background:var(--bg3);border:1.5px solid var(--border);color:var(--white);font-size:14px;padding:12px 18px;border-radius:9px;text-align:left;transition:.2s;line-height:1.5;cursor:pointer}
+.mc-btn:hover:not(:disabled){border-color:var(--orange);background:#fff3ee}
+.mc-btn.correct{background:#e6f9f3;border-color:var(--green);color:var(--green)}
+.mc-btn.wrong{background:#fdf0f1;border-color:var(--red);color:var(--red)}
+.mc-btn:disabled{cursor:default}
+
+/* FILL IN BLANK */
+.blank-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:14px}
+.blank-input{background:#f8faff;border:1.5px solid var(--border);color:var(--white);font-family:'JetBrains Mono',monospace;font-size:13px;padding:8px 12px;border-radius:7px;width:160px;outline:none;transition:.2s}
+.blank-input:focus{border-color:var(--orange)}
+.blank-input.ok{border-color:var(--green);color:var(--green);background:#e6f9f3}
+.blank-input.no{border-color:var(--red);background:#fdf0f1}
+.blank-wide{width:260px}
+
+/* CHECK BTN */
+.chk-btn{background:var(--orange);color:#000;font-weight:700;font-size:13px;padding:9px 20px;border:none;border-radius:8px;transition:.2s;letter-spacing:.5px}
+.chk-btn:hover{background:var(--orange2)}
+.chk-btn:disabled{background:var(--bg3);color:var(--muted);cursor:default}
+
+/* FEEDBACK */
+.fb{margin-top:12px;font-size:13px;display:none;padding:10px 14px;border-radius:8px;line-height:1.6}
+.fb.show{display:block}
+.fb.ok{color:#0f7a52;background:#e6f9f3;border:1px solid rgba(26,158,110,.25)}
+.fb.no{color:#b02030;background:#fdf0f1;border:1px solid rgba(212,43,58,.2)}
+
+/* MATCH */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-col{display:flex;flex-direction:column;gap:6px}
+.match-item{background:#f4f6fb;border:1.5px solid var(--border);border-radius:8px;padding:10px 13px;font-size:13px;cursor:pointer;transition:.2s;user-select:none;line-height:1.4}
+.match-item.de-item{font-family:'JetBrains Mono',monospace;color:#1a1d2e}
+.match-item.ru-item{color:#3a4260}
+.match-item.selected{border-color:var(--orange);background:#fff3ee}
+.match-item.matched{border-color:var(--green);background:#e6f9f3;cursor:default;color:var(--green)}
+.match-item.wrong-match{border-color:var(--red);background:#fdf0f1;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* NUMBER CARDS */
+.num-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.num-grid{grid-template-columns:1fr}}
+.num-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.num-display{font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--orange);line-height:1;margin-bottom:4px;font-weight:500}
+.num-hint{font-size:11px;color:var(--muted);margin-bottom:8px}
+.num-input{background:#f4f6fb;border:1.5px solid var(--border);color:var(--white);font-family:'JetBrains Mono',monospace;font-size:12.5px;padding:7px 10px;border-radius:6px;width:100%;outline:none;transition:.2s}
+.num-input:focus{border-color:var(--orange)}
+.num-input.ok{border-color:var(--green);color:var(--green);background:#e6f9f3}
+.num-input.no{border-color:var(--red);background:#fdf0f1}
+.num-chk{background:#f4f6fb;border:1px solid var(--border);color:var(--muted2);font-size:12px;padding:6px 12px;border-radius:6px;margin-top:6px;transition:.2s;width:100%}
+.num-chk:hover{border-color:var(--orange);color:var(--orange)}
+
+/* SPEAKING CARD */
+.speak-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.speak-number{font-family:'JetBrains Mono',monospace;font-size:48px;color:var(--orange);text-align:center;margin-bottom:4px;font-weight:500}
+.speak-context{font-size:12px;color:var(--muted);text-align:center;margin-bottom:12px}
+.speak-reveal{background:#f4f6fb;border:2px dashed var(--border2);border-radius:8px;padding:12px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--orange);cursor:pointer;transition:.2s;letter-spacing:1px}
+.speak-reveal:hover{border-color:var(--orange);background:#fff3ee}
+.speak-reveal.revealed{cursor:default;background:#fffbec;border-color:var(--yellow);color:#8a6000}
+.speak-btns{display:flex;gap:8px;margin-top:10px}
+.speak-btn{flex:1;padding:9px;border-radius:8px;font-size:13px;font-weight:600;border:none;transition:.2s}
+.speak-btn.yes{background:rgba(6,214,160,.15);color:var(--green);border:1px solid var(--green)}
+.speak-btn.yes:hover{background:rgba(6,214,160,.25)}
+.speak-btn.no2{background:rgba(239,35,60,.1);color:var(--red);border:1px solid var(--red)}
+.speak-btn.no2:hover{background:rgba(239,35,60,.2)}
+
+/* SORT / WORD ORDER */
+.sort-area{background:#f4f6fb;border:2px dashed var(--border2);border-radius:10px;min-height:46px;padding:10px;display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.sort-area.drag-over{border-color:var(--orange)}
+.word-chip{background:#fff;border:1.5px solid var(--border2);border-radius:7px;padding:7px 13px;font-family:'JetBrains Mono',monospace;font-size:13px;cursor:pointer;user-select:none;transition:.2s;color:#1a1d2e;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.word-chip:hover{border-color:var(--orange);color:var(--orange)}
+.word-chip.placed{background:#fff3ee;border-color:var(--orange);color:var(--orange)}
+
+/* PROGRESS BAR */
+.prog-wrap{background:#e0e4ef;border-radius:6px;height:5px;margin-bottom:20px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow));border-radius:6px;transition:width .5s}
+</style>
+</head>
+<body>
+<!-- CONFETTI -->
+<div id="confetti-container"></div>
+<!-- TOAST -->
+<div id="toast"></div>
+<!-- REWARD POPUP -->
+<div id="reward-popup">
+  <div class="reward-card">
+    <span class="reward-emoji" id="reward-emoji">⭐</span>
+    <div class="reward-title" id="reward-title">Ausgezeichnet!</div>
+    <div class="reward-msg" id="reward-msg">Du hast richtig geantwortet!</div>
+    <div class="reward-points" id="reward-points">+10 Punkte</div>
+    <button class="reward-close" onclick="closeReward()">Weiter! →</button>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="brand">Tank &amp; Rast</div>
+      <div class="sub">Deutsch A2 · Lernprogramm</div>
+    </div>
+    <div class="login-card">
+      <h2>Willkommen!</h2>
+      <p>Melde dich an, um weiterzulernen · Кириңиз</p>
+      <div class="login-tabs">
+        <button class="ltab active" onclick="switchLoginTab('student')">🎓 Lernender</button>
+        <button class="ltab" onclick="switchLoginTab('teacher')">👩‍🏫 Lehrer</button>
+      </div>
+
+      <!-- STUDENT LOGIN -->
+      <div id="login-student">
+        <div class="week-info"><div class="week-dot"></div><span>Wochenkode erforderlich · Жумалык код керек</span></div>
+        <div class="field-label">Dein Name · Атың</div>
+        <select class="field-select" id="student-name-sel">
+          <option value="">— Name wählen —</option>
+          <option value="Tansuulu">Tansuulu</option>
+          <option value="Zhumakadyr">Zhumakadyr</option>
+          <option value="Uyal">Uyal</option>
+          <option value="Daniel">Daniel</option>
+          <option value="Stambek">Stambek</option>
+          <option value="Gulshan">Gulshan</option>
+        </select>
+        <div class="field-label">Wochenkode · Жумалык код</div>
+        <input class="field-input" type="text" id="student-code-input" placeholder="z.B. WOCHE-01" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+        <button class="login-btn" onclick="loginStudent()">Anmelden →</button>
+        <div class="login-err" id="login-err-student">❌ Falscher Code oder Name nicht gewählt.</div>
+      </div>
+
+      <!-- TEACHER LOGIN -->
+      <div id="login-teacher" style="display:none">
+        <div class="field-label">Lehrerkennwort · Мугалимдин сырсөзү</div>
+        <input class="field-input" type="password" id="teacher-pass-input" placeholder="Passwort" onkeydown="if(event.key==='Enter')loginTeacher()">
+        <button class="login-btn" onclick="loginTeacher()">Einloggen →</button>
+        <div class="login-err" id="login-err-teacher">❌ Falsches Passwort.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEACHER DASHBOARD -->
+<div id="screen-teacher" class="screen">
+  <div class="teacher-header">
+    <div class="logo">T&amp;R</div>
+    <h1>Lehrer-Dashboard · Мугалим панели</h1>
+    <button class="logout" onclick="logout()">Ausloggen ×</button>
+  </div>
+  <div class="teacher-main">
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="sv" style="color:var(--yellow)" id="t-total-pts">0</div><div class="sl">Gesamtpunkte</div></div>
+      <div class="stat-card"><div class="sv" style="color:var(--green)" id="t-total-correct">0</div><div class="sl">Richtige Antworten</div></div>
+      <div class="stat-card"><div class="sv" style="color:var(--red)" id="t-total-wrong">0</div><div class="sl">Falsche Antworten</div></div>
+      <div class="stat-card"><div class="sv" style="color:var(--blue)" id="t-active-week">—</div><div class="sl">Aktuelle Woche</div></div>
+    </div>
+
+    <!-- WEEK CODE MANAGER -->
+    <div class="t-section">
+      <div class="t-section-title">⚙️ Wochenkodes verwalten</div>
+      <div class="week-manager">
+        <p style="color:var(--muted);font-size:13px;margin-bottom:18px">Erstelle jeden Montag einen neuen Code. Schüler benötigen diesen Code zum Einloggen. Du kannst alte Codes löschen.</p>
+        <div class="week-grid">
+          <div>
+            <div class="wm-label">Neuer Wochenkode</div>
+            <input class="wm-input" id="new-code-input" placeholder="z.B. WOCHE-04" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+          </div>
+          <div>
+            <div class="wm-label">Beschreibung (optional)</div>
+            <input class="wm-input" id="new-code-desc" placeholder="z.B. KW 15, April 2026">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="wm-btn" onclick="addWeekCode()">+ Code erstellen</button>
+          <button class="wm-btn danger" onclick="resetAllScores()">⚠ Alle Punkte zurücksetzen</button>
+        </div>
+        <div class="wm-label" style="margin-top:18px">Aktive Codes:</div>
+        <div class="current-codes" id="codes-display"></div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="t-section">
+      <div class="t-section-title">🏆 Rangliste — Рейтинг</div>
+      <div class="leaderboard">
+        <div class="lb-header">
+          <div>Rang</div><div>Name</div><div style="text-align:center">Punkte</div><div style="text-align:center">Richtig</div><div style="text-align:center">Falsch</div><div style="text-align:center">Module</div>
+        </div>
+        <div id="leaderboard-body"></div>
+      </div>
+    </div>
+
+    <!-- STUDENT CARDS -->
+    <div class="t-section">
+      <div class="t-section-title">👥 Schüler-Übersicht</div>
+      <div class="student-grid" id="student-grid"></div>
+    </div>
+
+    <!-- MODULE PROGRESS -->
+    <div class="t-section">
+      <div class="t-section-title">📊 Modulfortschritt — Прогресс по модулям</div>
+      <div class="sx">
+      <table class="module-table" id="module-table">
+        <thead>
+          <tr>
+            <th>Schüler</th>
+            <th>Kasse</th><th>Kaffee</th><th>Küche</th><th>Waren</th><th>Tankstelle</th><th>Wortschatz</th><th>Grammatik</th><th>Fälle</th><th>Lesen</th><th>Zahlen</th>
+          </tr>
+        </thead>
+        <tbody id="module-table-body"></tbody>
+      </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- STUDENT APP SCREEN -->
+<div id="screen-student" class="screen">
+  <div class="stu-header">
+    <div class="stu-logo">T&amp;R</div>
+    <nav class="stu-nav">
+      <button class="snav-btn active" onclick="showStab('home')">🏠 Start</button>
+      <button class="snav-btn" onclick="showStab('kasse')">🧾 Kasse</button>
+      <button class="snav-btn" onclick="showStab('kaffee')">☕ Kaffee</button>
+      <button class="snav-btn" onclick="showStab('kueche')">🍳 Küche</button>
+      <button class="snav-btn" onclick="showStab('waren')">📦 Waren</button>
+      <button class="snav-btn" onclick="showStab('tanken')">⛽ Tanken</button>
+      <button class="snav-btn" onclick="showStab('wortschatz')">📚 Wörter</button>
+      <button class="snav-btn" onclick="showStab('grammatik')">📘 Grammatik</button>
+      <button class="snav-btn" onclick="showStab('faelle')">🧩 Fälle</button>
+      <button class="snav-btn" onclick="showStab('lesetext')">📖 Lesen</button>
+      <button class="snav-btn" onclick="showStab('zahlen')">🔢 Zahlen</button>
+    </nav>
+    <div class="stu-user-info">
+      <div class="stu-points">⭐ <span id="stu-pts-display">0</span></div>
+      <div class="stu-streak" id="stu-streak-display">🔥 0</div>
+      <button class="stu-logout" onclick="logout()" title="Ausloggen">×</button>
+    </div>
+  </div>
+  <div class="stu-main">
+
+  <!-- ══ HOME / DASHBOARD ══ -->
+  <div id="stab-home" class="stab active">
+    <div style="margin-bottom:24px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px" id="stu-welcome">Willkommen!</div>
+      <div style="color:var(--muted);font-size:13px">Koche Kaffee, lerne Deutsch — Woche <span id="stu-week-label">—</span></div>
+    </div>
+    <div class="stu-dash-top">
+      <div class="stu-stat"><div class="val" style="color:var(--yellow)" id="d-pts">0</div><div class="lbl">Punkte</div></div>
+      <div class="stu-stat"><div class="val" style="color:var(--green)" id="d-right">0</div><div class="lbl">Richtig</div></div>
+      <div class="stu-stat"><div class="val" style="color:var(--red)" id="d-wrong">0</div><div class="lbl">Falsch</div></div>
+    </div>
+
+    <!-- MINI LEADERBOARD -->
+    <div class="mini-lb">
+      <div class="mini-lb-title">🏆 Rangliste</div>
+      <div id="mini-lb-body"></div>
+    </div>
+
+    <!-- BADGES -->
+    <div class="slabel">🎖 Abzeichen — Награды</div>
+    <div class="badges-grid" id="badges-display"></div>
+
+    <!-- MODULE OVERVIEW -->
+    <div class="slabel">📋 Meine Module</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="module-overview"></div>
+  </div>
+
+  <!-- ══ KASSE ══ -->
+  <div id="stab-kasse" class="stab">
+    <div class="sh"><div class="sn">01</div><div class="si"><h2>An der Kasse</h2><p>Kassenarbeit — Wortschatz und Übungen</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-kasse" style="width:0%"></div></div>
+
+    <span class="slabel">📖 Vokabeln lernen</span>
+    <div class="sx"><table class="vt">
+      <thead><tr><th>Deutsch</th><th>Русский / Кыргызча</th><th>Beispielsatz</th></tr></thead>
+      <tbody>
+        <tr><td class="de">die Kasse, -n</td><td class="ru">касса · касса</td><td class="ex">Ich arbeite an der Kasse.</td></tr>
+        <tr><td class="de">der Kassenbon, -s</td><td class="ru">чек · чек</td><td class="ex">Hier ist Ihr Kassenbon.</td></tr>
+        <tr><td class="de">bar bezahlen</td><td class="ru">наличными · накталай</td><td class="ex">Zahlen Sie bar oder mit Karte?</td></tr>
+        <tr><td class="de">mit Karte zahlen</td><td class="ru">картой · карта менен</td><td class="ex">Kartenzahlung ist möglich.</td></tr>
+        <tr><td class="de">das Wechselgeld</td><td class="ru">сдача · майда акча</td><td class="ex">Ihr Wechselgeld: 3,50 €</td></tr>
+        <tr><td class="de">die Tüte, -n</td><td class="ru">пакет · пакет</td><td class="ex">Möchten Sie eine Tüte?</td></tr>
+        <tr><td class="de">der Betrag</td><td class="ru">сумма · сумма</td><td class="ex">Der Betrag ist 12,80 Euro.</td></tr>
+        <tr><td class="de">abgelehnt</td><td class="ru">отклонён · четке кагылган</td><td class="ex">Die Karte wurde abgelehnt.</td></tr>
+        <tr><td class="de">Nächster, bitte!</td><td class="ru">Следующий! · Кийинки!</td><td class="ex">Nächster, bitte!</td></tr>
+        <tr><td class="de">Einen Moment, bitte.</td><td class="ru">Подождите · Бир мүнөт</td><td class="ex">Einen Moment, bitte.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="dial">
+      <div class="dtitle">💬 DIALOG — An der Kasse</div>
+      <div class="dline"><span class="spk k">Kasse</span><div class="lde">Guten Tag! Das macht zusammen 8,60 Euro.</div><div class="lru">Итого 8,60 евро.</div></div>
+      <div class="dline"><span class="spk g">Gast</span><div class="lde">Ich zahle mit Karte, bitte.</div><div class="lru">Я плачу картой.</div></div>
+      <div class="dline"><span class="spk k">Kasse</span><div class="lde">Bitte PIN eingeben. … Danke! Hier ist Ihr Bon. Einen schönen Tag noch!</div><div class="lru">Введите PIN. Спасибо! Хорошего дня!</div></div>
+    </div>
+
+    <hr class="d">
+    <span class="slabel">✏️ Übungen</span>
+
+    <!-- K Ü1: Was bedeutet das? -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Was bedeutet das?</div><div class="ex-sub">Wähle die richtige Übersetzung — Выбери перевод</div></div></div>
+
+      <div class="ex-box" data-module="kasse">
+        <div class="ex-q">Was bedeutet: <span class="de-big">„Ich zahle bar."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kq1a')">Ich zahle mit Karte.</button>
+          <button class="mc-btn" onclick="mc(this,'right','kq1a')">Ich zahle mit Bargeld (Münzen und Scheine).</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kq1a')">Ich möchte keinen Bon.</button>
+        </div>
+        <div class="fb" id="kq1a">✅ Richtig! „bar" = mit echtem Geld (Münzen/Scheine), nicht mit Karte.</div>
+      </div>
+
+      <div class="ex-box" data-module="kasse">
+        <div class="ex-q">Der Gast sagt: <span class="de-big">„Die Karte wurde abgelehnt."</span> Was machst du?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kq1b')">Ich sage „Tschüss!" und gehe weg.</button>
+          <button class="mc-btn" onclick="mc(this,'right','kq1b')">Ich frage: „Möchten Sie bar bezahlen?" und rufe ggf. den Vorgesetzten.</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kq1b')">Ich gebe dem Gast die Ware gratis.</button>
+        </div>
+        <div class="fb" id="kq1b">✅ Richtig! Bei abgelehnter Karte → andere Zahlungsmethode anbieten oder Chef rufen.</div>
+      </div>
+
+      <div class="ex-box" data-module="kasse">
+        <div class="ex-q">Was sagt der Kassierer am Ende des Gesprächs?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kq1c')">„Auf Wiedersehen und viel Pech!"</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kq1c')">„Zahlen Sie bitte sofort!"</button>
+          <button class="mc-btn" onclick="mc(this,'right','kq1c')">„Vielen Dank und einen schönen Tag noch!"</button>
+        </div>
+        <div class="fb" id="kq1c">✅ Richtig! Immer freundlich verabschieden — „Einen schönen Tag noch!"</div>
+      </div>
+    </div>
+
+    <!-- K Ü2: Lückentext -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Lückentext — Satzergänzung</div><div class="ex-sub">Fülle die Lücken aus: bar / Karte / Wechselgeld / Tüte / Bon</div></div></div>
+      <div class="ex-box" data-module="kasse">
+        <div class="ex-q">Ergänze die Sätze mit den richtigen Wörtern:</div>
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2">
+          1. Zahlen Sie <input class="blank-input" id="kl2a" placeholder="?"> oder mit Karte?<br>
+          2. Hier ist Ihr <input class="blank-input" id="kl2b" placeholder="?">.<br>
+          3. Ihr <input class="blank-input" id="kl2c" placeholder="?"> beträgt 2,50 Euro.<br>
+          4. Möchten Sie eine <input class="blank-input" id="kl2d" placeholder="?">? (0,20 Euro)<br>
+          5. Die <input class="blank-input" id="kl2e" placeholder="?"> wurde abgelehnt.
+        </p>
+        <button class="chk-btn" onclick="checkFill5('kl2a','bar','kl2b','bon','kl2c','wechselgeld','kl2d','tüte','kl2e','karte','fb-kl2','kasse')">Überprüfen</button>
+        <div class="fb" id="fb-kl2">✅ Antworten: 1.bar 2.Bon 3.Wechselgeld 4.Tüte 5.Karte</div>
+      </div>
+    </div>
+
+    <!-- K Ü3: Match -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Zuordnung — Verbinde die Paare</div><div class="ex-sub">Klicke auf die zusammengehörenden Wörter</div></div></div>
+      <div class="ex-box" data-module="kasse">
+        <div class="ex-q">Verbinde das deutsche Wort mit der Übersetzung:</div>
+        <div class="match-wrap">
+          <div class="match-col">
+            <div class="match-item de-item" data-pair="1" onclick="matchClick(this,'mk1')">die Kasse</div>
+            <div class="match-item de-item" data-pair="2" onclick="matchClick(this,'mk1')">das Wechselgeld</div>
+            <div class="match-item de-item" data-pair="3" onclick="matchClick(this,'mk1')">bar</div>
+            <div class="match-item de-item" data-pair="4" onclick="matchClick(this,'mk1')">abgelehnt</div>
+          </div>
+          <div class="match-col">
+            <div class="match-item ru-item" data-pair="3" onclick="matchClick(this,'mk1')">наличными · накталай</div>
+            <div class="match-item ru-item" data-pair="1" onclick="matchClick(this,'mk1')">касса · касса</div>
+            <div class="match-item ru-item" data-pair="4" onclick="matchClick(this,'mk1')">отклонён · четке кагылган</div>
+            <div class="match-item ru-item" data-pair="2" onclick="matchClick(this,'mk1')">сдача · майда акча</div>
+          </div>
+        </div>
+        <div class="fb" id="fb-mk1" data-module="kasse"></div>
+      </div>
+    </div>
+
+    <!-- K Ü4: Richtig oder falsch -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Richtig oder falsch?</div><div class="ex-sub">Ist der Satz korrekt?</div></div></div>
+      <div class="ex-box" data-module="kasse">
+        <div class="ex-q">Der Satz: <span class="de-big">„Das macht zusammen fünfzehn Euro zwanzig."</span> Der Betrag ist 15,20 Euro. Ist das richtig?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','krf1')">✅ Ja, das ist richtig.</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','krf1')">❌ Nein, das ist falsch.</button>
+        </div>
+        <div class="fb" id="krf1">✅ Richtig! „fünfzehn Euro zwanzig" = 15,20 €. Erst Euro, dann Cent.</div>
+      </div>
+      <div class="ex-box" data-module="kasse">
+        <div class="ex-q">Der Satz: <span class="de-big">„Ich geben Ihnen drei Euro zurück."</span> Ist das grammatisch richtig?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','krf2')">✅ Ja, richtig.</button>
+          <button class="mc-btn" onclick="mc(this,'right','krf2')">❌ Nein, falsch — da ist ein Fehler.</button>
+        </div>
+        <div class="fb" id="krf2">✅ Richtig erkannt! Korrekt heißt es: „Ich <strong>gebe</strong> Ihnen drei Euro zurück." (geben → ich gebe)</div>
+      </div>
+    </div>
+
+    <!-- K Ü5: Wortstellung -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Satz in die richtige Reihenfolge</div><div class="ex-sub">Klicke die Wörter in der richtigen Reihenfolge an</div></div></div>
+      <div class="ex-box" data-module="kasse">
+        <div class="ex-q">Bringe die Wörter in die richtige Reihenfolge:</div>
+        <div id="sort-kasse1" class="sort-area"></div>
+        <div class="sort-source" id="src-kasse1"></div>
+        <button class="chk-btn" onclick="checkSort('kasse1','Das macht zusammen acht Euro fünfzig.','fb-sort-kasse1','kasse')">Überprüfen</button>
+        <button class="chk-btn" style="background:var(--bg3);color:var(--muted2);margin-left:8px" onclick="resetSort('kasse1')">↺ Reset</button>
+        <div class="fb" id="fb-sort-kasse1">✅ Richtig! „Das macht zusammen acht Euro fünfzig."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KAFFEE ══ -->
+  <div id="stab-kaffee" class="stab">
+    <div class="sh"><div class="sn">02</div><div class="si"><h2>Kaffee & Getränke</h2><p>Kaffeearten, Zubereitung, Bestellungen</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-kaffee" style="width:0%"></div></div>
+
+    <span class="slabel">☕ Kaffeesorten</span>
+    <div class="cgr3">
+      <div class="cfc"><div class="ico">☕</div><div class="nm">Espresso</div><div class="ru2">Эспрессо</div><div class="rec">~25 ml · stark · kein Milch</div><div class="say">„Einen Espresso, bitte."</div></div>
+      <div class="cfc"><div class="ico">☕</div><div class="nm">Cappuccino</div><div class="ru2">Капучино</div><div class="rec">Espresso + Milchschaum</div><div class="say">„Einen Cappuccino."</div></div>
+      <div class="cfc"><div class="ico">🥛</div><div class="nm">Café Latte</div><div class="ru2">Кафе латте</div><div class="rec">Espresso + viel Milch</div><div class="say">„Einen Café Latte."</div></div>
+      <div class="cfc"><div class="ico">☕</div><div class="nm">Americano</div><div class="ru2">Американо</div><div class="rec">Espresso + heißes Wasser</div><div class="say">„Einen Americano."</div></div>
+      <div class="cfc"><div class="ico">🍫</div><div class="nm">Latte Macchiato</div><div class="ru2">Латте макиато</div><div class="rec">Milch in Schichten + Espresso oben</div><div class="say">„Einen Latte Macchiato."</div></div>
+      <div class="cfc"><div class="ico">☕</div><div class="nm">Verlängerter</div><div class="ru2">Удлинённый</div><div class="rec">Espresso + mehr Wasser</div><div class="say">„Einen Verlängerten."</div></div>
+    </div>
+
+    <div class="sx"><table class="vt">
+      <thead><tr><th>Deutsch</th><th>Перевод</th><th>Beispiel</th></tr></thead>
+      <tbody>
+        <tr><td class="de">aufschäumen</td><td class="ru">взбивать молоко</td><td class="ex">Milch aufschäumen.</td></tr>
+        <tr><td class="de">der Milchschaum</td><td class="ru">молочная пена</td><td class="ex">Mit Milchschaum servieren.</td></tr>
+        <tr><td class="de">zum Mitnehmen</td><td class="ru">с собой · алып кетүү</td><td class="ex">Möchten Sie es zum Mitnehmen?</td></tr>
+        <tr><td class="de">zum Hier-Trinken</td><td class="ru">здесь выпить</td><td class="ex">Zum Hier-Trinken oder to go?</td></tr>
+        <tr><td class="de">mit / ohne Zucker</td><td class="ru">с сахаром / без сахара</td><td class="ex">Mit oder ohne Zucker?</td></tr>
+        <tr><td class="de">groß / klein</td><td class="ru">большой / маленький</td><td class="ex">Groß oder klein?</td></tr>
+        <tr><td class="de">die Schlagsahne</td><td class="ru">взбитые сливки</td><td class="ex">Mit Schlagsahne obendrauf.</td></tr>
+      </tbody>
+    </table></div>
+
+    <hr class="d"><span class="slabel">✏️ Übungen</span>
+
+    <!-- KAF Ü1 -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Welchen Kaffee möchte der Gast?</div><div class="ex-sub">Lies die Beschreibung und wähle den richtigen Kaffee</div></div></div>
+      <div class="ex-box" data-module="kaffee">
+        <div class="ex-q">Der Gast beschreibt: <span class="de-big">„Ich möchte Espresso mit viel heißer Milch, aber ohne Schaum."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kaf1a')">Cappuccino</button>
+          <button class="mc-btn" onclick="mc(this,'right','kaf1a')">Café Latte</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kaf1a')">Americano</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kaf1a')">Latte Macchiato</button>
+        </div>
+        <div class="fb" id="kaf1a">✅ Richtig! Café Latte = Espresso + viel heiße Milch, kein Schaum.</div>
+      </div>
+      <div class="ex-box" data-module="kaffee">
+        <div class="ex-q">Der Gast sagt: <span class="de-big">„Espresso bitte, aber mit heißem Wasser verlängert."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kaf1b')">Latte Macchiato</button>
+          <button class="mc-btn" onclick="mc(this,'right','kaf1b')">Americano</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kaf1b')">Cappuccino</button>
+        </div>
+        <div class="fb" id="kaf1b">✅ Richtig! Americano = Espresso + heißes Wasser.</div>
+      </div>
+      <div class="ex-box" data-module="kaffee">
+        <div class="ex-q">Der Gast fragt: <span class="de-big">„Haben Sie auch etwas für unterwegs — zum Mitnehmen?"</span> Was antwortest du?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kaf1c')">„Nein, wir haben keinen Kaffee."</button>
+          <button class="mc-btn" onclick="mc(this,'right','kaf1c')">„Ja, natürlich! Alle Kaffees gibt es auch im Becher zum Mitnehmen."</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kaf1c')">„Das ist nicht erlaubt."</button>
+        </div>
+        <div class="fb" id="kaf1c">✅ Richtig! Kaffee to go ist Standard — immer freundlich antworten!</div>
+      </div>
+    </div>
+
+    <!-- KAF Ü2: Lückentext -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Dialog ergänzen</div><div class="ex-sub">Wörter: groß / Zucker / Mitnehmen / macht / Cappuccino</div></div></div>
+      <div class="ex-box" data-module="kaffee">
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          Gast: „Einen <input class="blank-input" id="kf2a" placeholder="?"> bitte, <input class="blank-input" id="kf2b" placeholder="?">."<br>
+          Kasse: „Mit <input class="blank-input" id="kf2c" placeholder="?"> oder ohne?"<br>
+          Gast: „Ohne. Zum <input class="blank-input" id="kf2d" placeholder="?"> bitte."<br>
+          Kasse: „Das <input class="blank-input" id="kf2e" placeholder="?"> 3,20 Euro."
+        </p>
+        <button class="chk-btn" onclick="checkFill5('kf2a','cappuccino','kf2b','groß','kf2c','zucker','kf2d','mitnehmen','kf2e','macht','fb-kf2','kaffee')">Überprüfen</button>
+        <div class="fb" id="fb-kf2">✅ Cappuccino · groß · Zucker · Mitnehmen · macht</div>
+      </div>
+    </div>
+
+    <!-- KAF Ü3: Artikel Akkusativ -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Artikel im Akkusativ</div><div class="ex-sub">Beim Bestellen: ein → einen (m), eine (f), ein (n)</div></div></div>
+      <div class="tip"><strong>Regel:</strong> Bei der Bestellung verwenden wir den <strong>Akkusativ</strong>: <em>der</em> Espresso → „Ich nehme <strong>einen</strong> Espresso."</div>
+      <div class="ex-box" data-module="kaffee">
+        <div class="ex-q">Wähle den richtigen Artikel im Akkusativ:</div>
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          1. Ich möchte <select class="field-select" id="ka3a" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px"><option value="">?</option><option>einen</option><option>eine</option><option>ein</option></select> Espresso. (der)<br>
+          2. Er nimmt <select class="field-select" id="ka3b" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px"><option value="">?</option><option>einen</option><option>eine</option><option>ein</option></select> Tasse Tee. (die)<br>
+          3. Sie bestellt <select class="field-select" id="ka3c" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px"><option value="">?</option><option>einen</option><option>eine</option><option>ein</option></select> Glas Wasser. (das)
+        </p>
+        <button class="chk-btn" onclick="checkSelects(['ka3a','ka3b','ka3c'],['einen','eine','ein'],'fb-ka3','kaffee')">Überprüfen</button>
+        <div class="fb" id="fb-ka3">✅ 1.einen (m) 2.eine (f) 3.ein (n)</div>
+      </div>
+    </div>
+
+    <!-- KAF Ü4: Match Kaffee -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Kaffee und Beschreibung</div><div class="ex-sub">Verbinde den Kaffee mit der richtigen Beschreibung</div></div></div>
+      <div class="ex-box" data-module="kaffee">
+        <div class="match-wrap">
+          <div class="match-col">
+            <div class="match-item de-item" data-pair="1" onclick="matchClick(this,'mkaf4')">Espresso</div>
+            <div class="match-item de-item" data-pair="2" onclick="matchClick(this,'mkaf4')">Cappuccino</div>
+            <div class="match-item de-item" data-pair="3" onclick="matchClick(this,'mkaf4')">Americano</div>
+            <div class="match-item de-item" data-pair="4" onclick="matchClick(this,'mkaf4')">Latte Macchiato</div>
+          </div>
+          <div class="match-col">
+            <div class="match-item ru-item" data-pair="3" onclick="matchClick(this,'mkaf4')">Espresso + heißes Wasser</div>
+            <div class="match-item ru-item" data-pair="1" onclick="matchClick(this,'mkaf4')">klein, stark, ~25 ml</div>
+            <div class="match-item ru-item" data-pair="4" onclick="matchClick(this,'mkaf4')">Milch in Schichten + Espresso oben</div>
+            <div class="match-item ru-item" data-pair="2" onclick="matchClick(this,'mkaf4')">Espresso + aufgeschäumte Milch</div>
+          </div>
+        </div>
+        <div class="fb" id="fb-mkaf4" data-module="kaffee"></div>
+      </div>
+    </div>
+
+    <!-- KAF Ü5: Satz ordnen -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Sätze in die richtige Reihenfolge</div></div></div>
+      <div class="ex-box" data-module="kaffee">
+        <div class="ex-q">Bringe diese Wörter in die richtige Reihenfolge:</div>
+        <div id="sort-kaffee1" class="sort-area"></div>
+        <div class="sort-source" id="src-kaffee1"></div>
+        <button class="chk-btn" onclick="checkSort('kaffee1','Möchten Sie den Kaffee zum Mitnehmen oder zum Hier-Trinken?','fb-sort-kaffee1','kaffee')">Überprüfen</button>
+        <button class="chk-btn" style="background:var(--bg3);color:var(--muted2);margin-left:8px" onclick="resetSort('kaffee1')">↺ Reset</button>
+        <div class="fb" id="fb-sort-kaffee1">✅ „Möchten Sie den Kaffee zum Mitnehmen oder zum Hier-Trinken?"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KÜCHE ══ -->
+  <div id="stab-kueche" class="stab">
+    <div class="sh"><div class="sn">03</div><div class="si"><h2>In der Küche</h2><p>Gerichte, Kochbefehle, Bestellungen</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-kueche" style="width:0%"></div></div>
+
+    <span class="slabel">📖 Vokabeln</span>
+    <div class="sx"><table class="vt">
+      <thead><tr><th>Deutsch</th><th>Перевод</th><th>Beispiel</th></tr></thead>
+      <tbody>
+        <tr><td class="de">das Schnitzel</td><td class="ru">шницель</td><td class="ex">Schnitzel mit Pommes.</td></tr>
+        <tr><td class="de">die Bratwurst</td><td class="ru">жареная колбаска</td><td class="ex">Bratwurst mit Senf.</td></tr>
+        <tr><td class="de">der Gulasch</td><td class="ru">гуляш</td><td class="ex">Gulasch mit Brot.</td></tr>
+        <tr><td class="de">die Pommes frites</td><td class="ru">картофель фри</td><td class="ex">Mit oder ohne Pommes?</td></tr>
+        <tr><td class="de">anbraten</td><td class="ru">обжарить · кууруу</td><td class="ex">Zwiebeln anbraten.</td></tr>
+        <tr><td class="de">aufwärmen</td><td class="ru">разогреть · жылытуу</td><td class="ex">Gulasch aufwärmen.</td></tr>
+        <tr><td class="de">anrichten</td><td class="ru">сервировать · тартуулоо</td><td class="ex">Den Teller anrichten.</td></tr>
+        <tr><td class="de">frittieren</td><td class="ru">жарить во фритюре</td><td class="ex">Pommes frittieren.</td></tr>
+        <tr><td class="de">die Allergie</td><td class="ru">аллергия</td><td class="ex">Haben Sie Allergien?</td></tr>
+        <tr><td class="de">die Bestellung, -en</td><td class="ru">заказ · буйрутма</td><td class="ex">Die Bestellung ist fertig!</td></tr>
+      </tbody>
+    </table></div>
+    <hr class="d"><span class="slabel">✏️ Übungen</span>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Was bedeuten die Kochbefehle?</div></div></div>
+      <div class="ex-box" data-module="kueche">
+        <div class="ex-q">Was bedeutet der Befehl: <span class="de-big">„Pommes frittieren!"</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kue1a')">Kartoffeln kochen (in Wasser)</button>
+          <button class="mc-btn" onclick="mc(this,'right','kue1a')">Kartoffeln in heißem Öl ausbacken</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kue1a')">Kartoffeln schälen</button>
+        </div>
+        <div class="fb" id="kue1a">✅ „frittieren" = in heißem Öl ausbacken — für Pommes frites!</div>
+      </div>
+      <div class="ex-box" data-module="kueche">
+        <div class="ex-q">Der Gast sagt: <span class="de-big">„Ich bin allergisch gegen Gluten."</span> Was tust du?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kue1b')">Ich sage nichts und bringe das Essen normal.</button>
+          <button class="mc-btn" onclick="mc(this,'right','kue1b')">Ich frage den Vorgesetzten und informiere die Küche über die Allergie.</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kue1b')">Ich gebe dem Gast nur Wasser.</button>
+        </div>
+        <div class="fb" id="kue1b">⚠️ Sehr wichtig! Allergien immer ernst nehmen und sofort Chef/Küche informieren!</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Zuordnung — Gericht und Beschreibung</div></div></div>
+      <div class="ex-box" data-module="kueche">
+        <div class="match-wrap">
+          <div class="match-col">
+            <div class="match-item de-item" data-pair="1" onclick="matchClick(this,'mkue2')">Schnitzel</div>
+            <div class="match-item de-item" data-pair="2" onclick="matchClick(this,'mkue2')">Bratwurst</div>
+            <div class="match-item de-item" data-pair="3" onclick="matchClick(this,'mkue2')">Gulasch</div>
+            <div class="match-item de-item" data-pair="4" onclick="matchClick(this,'mkue2')">Pommes frites</div>
+          </div>
+          <div class="match-col">
+            <div class="match-item ru-item" data-pair="2" onclick="matchClick(this,'mkue2')">gegrillte Wurst aus Fleisch</div>
+            <div class="match-item ru-item" data-pair="4" onclick="matchClick(this,'mkue2')">frittierte Kartoffeln</div>
+            <div class="match-item ru-item" data-pair="1" onclick="matchClick(this,'mkue2')">dünnes Fleisch in Panade</div>
+            <div class="match-item ru-item" data-pair="3" onclick="matchClick(this,'mkue2')">geschmortes Fleisch in Soße</div>
+          </div>
+        </div>
+        <div class="fb" id="fb-mkue2" data-module="kueche"></div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Dialog: Bestellung aufnehmen</div><div class="ex-sub">Schnitzel / Soße / Ketchup / Platz / Minuten</div></div></div>
+      <div class="ex-box" data-module="kueche">
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          Gast: „Ich hätte gerne ein <input class="blank-input" id="ku3a" placeholder="?"> mit Pommes."<br>
+          Kasse: „Mit welcher <input class="blank-input" id="ku3b" placeholder="?">?"<br>
+          Gast: „<input class="blank-input" id="ku3c" placeholder="?"> bitte."<br>
+          Kasse: „Nehmen Sie bitte <input class="blank-input" id="ku3d" placeholder="?">. Es kommt in 5 <input class="blank-input" id="ku3e" placeholder="?>."
+        </p>
+        <button class="chk-btn" onclick="checkFill5('ku3a','schnitzel','ku3b','soße','ku3c','ketchup','ku3d','platz','ku3e','minuten','fb-ku3','kueche')">Überprüfen</button>
+        <div class="fb" id="fb-ku3">✅ Schnitzel · Soße · Ketchup · Platz · Minuten</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Richtig oder falsch?</div></div></div>
+      <div class="ex-box" data-module="kueche">
+        <div class="ex-q"><span class="de-big">„anrichten"</span> bedeutet „einen Teller schön servieren".</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','kue4a')">✅ Richtig</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','kue4a')">❌ Falsch</button>
+        </div>
+        <div class="fb" id="kue4a">✅ Ja! „anrichten" = Speisen auf dem Teller dekorativ anordnen.</div>
+      </div>
+      <div class="ex-box" data-module="kueche">
+        <div class="ex-q"><span class="de-big">„aufwärmen"</span> bedeutet „neues Essen kochen".</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','kue4b')">✅ Richtig</button>
+          <button class="mc-btn" onclick="mc(this,'right','kue4b')">❌ Falsch</button>
+        </div>
+        <div class="fb" id="kue4b">✅ Richtig erkannt! „aufwärmen" = bereits gekochtes Essen warm machen.</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Satz ordnen</div></div></div>
+      <div class="ex-box" data-module="kueche">
+        <div id="sort-kueche1" class="sort-area"></div>
+        <div class="sort-source" id="src-kueche1"></div>
+        <button class="chk-btn" onclick="checkSort('kueche1','Bitte nehmen Sie Platz — Ihre Bestellung kommt in zehn Minuten.','fb-sort-kueche1','kueche')">Überprüfen</button>
+        <button class="chk-btn" style="background:var(--bg3);color:var(--muted2);margin-left:8px" onclick="resetSort('kueche1')">↺ Reset</button>
+        <div class="fb" id="fb-sort-kueche1">✅ „Bitte nehmen Sie Platz — Ihre Bestellung kommt in zehn Minuten."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ WAREN ══ -->
+  <div id="stab-waren" class="stab">
+    <div class="sh"><div class="sn">04</div><div class="si"><h2>Waren auffüllen</h2><p>Lager, Regale, MHD, FIFO</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-waren" style="width:0%"></div></div>
+    <div class="sx"><table class="vt">
+      <thead><tr><th>Deutsch</th><th>Перевод</th><th>Beispiel</th></tr></thead>
+      <tbody>
+        <tr><td class="de">das Regal, -e</td><td class="ru">стеллаж · такта</td><td class="ex">Das Regal auffüllen.</td></tr>
+        <tr><td class="de">auffüllen</td><td class="ru">пополнять · толтуруу</td><td class="ex">Bitte sofort auffüllen!</td></tr>
+        <tr><td class="de">das Lager</td><td class="ru">склад · кампа</td><td class="ex">Im Lager nachsehen.</td></tr>
+        <tr><td class="de">das MHD (Mindesthaltbarkeitsdatum)</td><td class="ru">срок годности</td><td class="ex">MHD prüfen!</td></tr>
+        <tr><td class="de">abgelaufen</td><td class="ru">просроченный · мөөнөтү өткөн</td><td class="ex">Diese Ware ist abgelaufen.</td></tr>
+        <tr><td class="de">FIFO (First In, First Out)</td><td class="ru">старый товар — вперёд</td><td class="ex">FIFO-Prinzip beachten!</td></tr>
+        <tr><td class="de">die Lieferung</td><td class="ru">поставка · жеткирүү</td><td class="ex">Die Lieferung ist angekommen.</td></tr>
+        <tr><td class="de">ausverkauft</td><td class="ru">распродано · сатылды</td><td class="ex">Dieser Artikel ist ausverkauft.</td></tr>
+        <tr><td class="de">einlagern</td><td class="ru">убрать на склад</td><td class="ex">Ware einlagern.</td></tr>
+      </tbody>
+    </table></div>
+    <hr class="d"><span class="slabel">✏️ Übungen</span>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Was bedeuten die Arbeitsanweisungen?</div></div></div>
+      <div class="ex-box" data-module="waren">
+        <div class="ex-q">Der Chef sagt: <span class="de-big">„Prüfe das MHD vor dem Auffüllen!"</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','w1a')">Preis des Produkts kontrollieren</button>
+          <button class="mc-btn" onclick="mc(this,'right','w1a')">Ablaufdatum überprüfen, bevor man ins Regal legt</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','w1a')">Das Regal reinigen</button>
+        </div>
+        <div class="fb" id="w1a">✅ MHD = Mindesthaltbarkeitsdatum. Immer vor dem Einräumen prüfen!</div>
+      </div>
+      <div class="ex-box" data-module="waren">
+        <div class="ex-q">Was bedeutet das FIFO-Prinzip?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','w1b')">Alte Ware nach vorne, neue Ware nach hinten stellen</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','w1b')">Neue Ware nach vorne, alte nach hinten</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','w1b')">Ware zufällig einsortieren</button>
+        </div>
+        <div class="fb" id="w1b">✅ FIFO = First In, First Out. Älteste Ware wird zuerst verkauft.</div>
+      </div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Zuordnung — Wörter und Bedeutungen</div></div></div>
+      <div class="ex-box" data-module="waren">
+        <div class="match-wrap">
+          <div class="match-col">
+            <div class="match-item de-item" data-pair="1" onclick="matchClick(this,'mw2')">das Regal</div>
+            <div class="match-item de-item" data-pair="2" onclick="matchClick(this,'mw2')">auffüllen</div>
+            <div class="match-item de-item" data-pair="3" onclick="matchClick(this,'mw2')">ausverkauft</div>
+            <div class="match-item de-item" data-pair="4" onclick="matchClick(this,'mw2')">die Lieferung</div>
+          </div>
+          <div class="match-col">
+            <div class="match-item ru-item" data-pair="4" onclick="matchClick(this,'mw2')">neue Ware kommt an · жеткирүү</div>
+            <div class="match-item ru-item" data-pair="2" onclick="matchClick(this,'mw2')">Regal mit Produkten befüllen · толтуруу</div>
+            <div class="match-item ru-item" data-pair="1" onclick="matchClick(this,'mw2')">Möbel für Produkte im Geschäft · такта</div>
+            <div class="match-item ru-item" data-pair="3" onclick="matchClick(this,'mw2')">nicht mehr verfügbar · сатылды</div>
+          </div>
+        </div>
+        <div class="fb" id="fb-mw2" data-module="waren"></div>
+      </div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Arbeitsanweisungen ergänzen</div><div class="ex-sub">auffüllen / MHD / abgelaufen / FIFO / Lager</div></div></div>
+      <div class="ex-box" data-module="waren">
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          1. Das Regal ist leer — bitte sofort <input class="blank-input" id="wl3a" placeholder="?>!<br>
+          2. Zuerst das <input class="blank-input" id="wl3b" placeholder="?"> prüfen!<br>
+          3. Diese Ware ist <input class="blank-input" id="wl3c" placeholder="?"> — nicht verkaufen!<br>
+          4. Alte Waren nach vorne — das <input class="blank-input" id="wl3d" placeholder="?">-Prinzip!<br>
+          5. Die neue Ware bitte ins <input class="blank-input" id="wl3e" placeholder="?"> bringen.
+        </p>
+        <button class="chk-btn" onclick="checkFill5('wl3a','auffüllen','wl3b','mhd','wl3c','abgelaufen','wl3d','fifo','wl3e','lager','fb-wl3','waren')">Überprüfen</button>
+        <div class="fb" id="fb-wl3">✅ auffüllen · MHD · abgelaufen · FIFO · Lager</div>
+      </div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Richtig oder falsch?</div></div></div>
+      <div class="ex-box" data-module="waren">
+        <div class="ex-q"><span class="de-big">„Abgelaufene Ware darf nicht verkauft werden."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','w4a')">✅ Richtig</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','w4a')">❌ Falsch</button>
+        </div>
+        <div class="fb" id="w4a">✅ Richtig! Abgelaufene Ware muss aus dem Verkauf genommen werden.</div>
+      </div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Satz in die richtige Reihenfolge</div></div></div>
+      <div class="ex-box" data-module="waren">
+        <div id="sort-waren1" class="sort-area"></div>
+        <div class="sort-source" id="src-waren1"></div>
+        <button class="chk-btn" onclick="checkSort('waren1','Alte Ware nach vorne und neue Ware nach hinten stellen.','fb-sort-waren1','waren')">Überprüfen</button>
+        <button class="chk-btn" style="background:var(--bg3);color:var(--muted2);margin-left:8px" onclick="resetSort('waren1')">↺ Reset</button>
+        <div class="fb" id="fb-sort-waren1">✅ „Alte Ware nach vorne und neue Ware nach hinten stellen."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TANKEN ══ -->
+  <div id="stab-tanken" class="stab">
+    <div class="sh"><div class="sn">05</div><div class="si"><h2>Tankstelle</h2><p>Kraftstoff, Zahlung, Kundendienst</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-tanken" style="width:0%"></div></div>
+    <div class="cgrid">
+      <div class="card"><div class="card-ico">⛽</div><h3>Kraftstoffarten</h3>
+        <div class="cde">Super E10 (Benzin)</div><div class="cru">бензин · бензин</div>
+        <div class="cde">Super Plus / E5</div><div class="cru">Супер Плюс</div>
+        <div class="cde">Diesel</div><div class="cru">дизель · дизель</div>
+        <div class="cde">Erdgas / CNG</div><div class="cru">природный газ</div>
+      </div>
+      <div class="card"><div class="card-ico">🔧</div><h3>Services</h3>
+        <div class="cde">die Zapfsäule</div><div class="cru">топл. колонка</div>
+        <div class="cde">die Autowaschanlage</div><div class="cru">автомойка</div>
+        <div class="cde">der Reifendruck</div><div class="cru">давление в шинах</div>
+        <div class="cde">die Quittung</div><div class="cru">квитанция</div>
+      </div>
+    </div>
+    <hr class="d"><span class="slabel">✏️ Übungen</span>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Was braucht der Fahrer?</div></div></div>
+      <div class="ex-box" data-module="tanken">
+        <div class="ex-q">Der Fahrer sagt: <span class="de-big">„Säule 3 — voll bitte, Diesel."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','t1a')">Er will 3 Liter tanken.</button>
+          <button class="mc-btn" onclick="mc(this,'right','t1a')">Er will den Tank bei Zapfsäule 3 mit Diesel volltanken.</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','t1a')">Er will an Säule 3 parken.</button>
+        </div>
+        <div class="fb" id="t1a">✅ „voll" = volltanken (полный бак). „Säule 3" = Zapfsäule Nummer 3.</div>
+      </div>
+      <div class="ex-box" data-module="tanken">
+        <div class="ex-q">Ein Dieselauto tankt versehentlich Super E10. Was passiert?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','t1b')">Nichts — das ist okay.</button>
+          <button class="mc-btn" onclick="mc(this,'right','t1b')">Das ist ein schwerer Fehler — sofort Chef rufen und Motor nicht starten!</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','t1b')">Man kann Benzin und Diesel mischen.</button>
+        </div>
+        <div class="fb" id="t1b">⚠️ Sehr wichtig! Falscher Kraftstoff beschädigt den Motor. Sofort Vorgesetzten informieren!</div>
+      </div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Zuordnung — Tankstelle</div></div></div>
+      <div class="ex-box" data-module="tanken">
+        <div class="match-wrap">
+          <div class="match-col">
+            <div class="match-item de-item" data-pair="1" onclick="matchClick(this,'mt2')">Diesel</div>
+            <div class="match-item de-item" data-pair="2" onclick="matchClick(this,'mt2')">die Zapfsäule</div>
+            <div class="match-item de-item" data-pair="3" onclick="matchClick(this,'mt2')">die Quittung</div>
+            <div class="match-item de-item" data-pair="4" onclick="matchClick(this,'mt2')">der Reifendruck</div>
+          </div>
+          <div class="match-col">
+            <div class="match-item ru-item" data-pair="2" onclick="matchClick(this,'mt2')">Gerät zum Tanken · отпускной пистолет</div>
+            <div class="match-item ru-item" data-pair="4" onclick="matchClick(this,'mt2')">Luftdruck in den Reifen · давление шин</div>
+            <div class="match-item ru-item" data-pair="3" onclick="matchClick(this,'mt2')">Beleg für die Zahlung · квитанция</div>
+            <div class="match-item ru-item" data-pair="1" onclick="matchClick(this,'mt2')">Kraftstoff für LKW und Diesel-PKW</div>
+          </div>
+        </div>
+        <div class="fb" id="fb-mt2" data-module="tanken"></div>
+      </div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Dialog an der Tankstelle</div><div class="ex-sub">Säule / Diesel / macht / Karte / Quittung</div></div></div>
+      <div class="ex-box" data-module="tanken">
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          Kasse: „Welche <input class="blank-input" id="tl3a" placeholder="?"> hatten Sie?"<br>
+          Fahrer: „Nummer 2 — voll, <input class="blank-input" id="tl3b" placeholder="?>."<br>
+          Kasse: „Das <input class="blank-input" id="tl3c" placeholder="?"> 68,40 Euro. Mit <input class="blank-input" id="tl3d" placeholder="?>?"<br>
+          Fahrer: „Ja. Kann ich eine <input class="blank-input" id="tl3e" placeholder="?"> bekommen?"
+        </p>
+        <button class="chk-btn" onclick="checkFill5('tl3a','säule','tl3b','diesel','tl3c','macht','tl3d','karte','tl3e','quittung','fb-tl3','tanken')">Überprüfen</button>
+        <div class="fb" id="fb-tl3">✅ Säule · Diesel · macht · Karte · Quittung</div>
+      </div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Richtig oder falsch?</div></div></div>
+      <div class="ex-box" data-module="tanken">
+        <div class="ex-q"><span class="de-big">„Die Autowaschanlage ist eine Einrichtung zum Waschen von Autos."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','t4a')">✅ Richtig</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','t4a')">❌ Falsch</button>
+        </div>
+        <div class="fb" id="t4a">✅ Richtig! Waschanlage = автомойка.</div>
+      </div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Satz ordnen</div></div></div>
+      <div class="ex-box" data-module="tanken">
+        <div id="sort-tanken1" class="sort-area"></div>
+        <div class="sort-source" id="src-tanken1"></div>
+        <button class="chk-btn" onclick="checkSort('tanken1','Die Luftpumpe ist rechts neben der Waschanlage.','fb-sort-tanken1','tanken')">Überprüfen</button>
+        <button class="chk-btn" style="background:var(--bg3);color:var(--muted2);margin-left:8px" onclick="resetSort('tanken1')">↺ Reset</button>
+        <div class="fb" id="fb-sort-tanken1">✅ „Die Luftpumpe ist rechts neben der Waschanlage."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ WORTSCHATZ ══ -->
+  <div id="stab-wortschatz" class="stab">
+    <div class="sh"><div class="sn">06</div><div class="si"><h2>Wortschatz</h2><p>Vokabelübungen für alle Bereiche</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-wortschatz" style="width:0%"></div></div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Wortfeld: In welchem Bereich gehört dieses Wort?</div></div></div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">Wo gehört das Wort <span class="hl" style="font-family:'JetBrains Mono',monospace;color:var(--yellow)">„der Gulasch"</span> hin?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','v1a')">☕ Kaffeebereich</button>
+          <button class="mc-btn" onclick="mc(this,'right','v1a')">🍳 Küche / Restaurant</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v1a')">⛽ Tankstelle</button>
+        </div>
+        <div class="fb" id="v1a">✅ Gulasch ist ein Fleischgericht aus der Küche.</div>
+      </div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">Wo gehört <span style="font-family:'JetBrains Mono',monospace;color:var(--yellow)">„der Milchschaum"</span> hin?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','v1b')">☕ Kaffeebereich</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v1b')">📦 Lager / Waren</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v1b')">🧾 Kassenbereich</button>
+        </div>
+        <div class="fb" id="v1b">✅ Milchschaum gehört zum Kaffee!</div>
+      </div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">Wo gehört <span style="font-family:'JetBrains Mono',monospace;color:var(--yellow)">„das Haltbarkeitsdatum"</span> hin?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','v1c')">☕ Kaffee</button>
+          <button class="mc-btn" onclick="mc(this,'right','v1c')">📦 Lager / Waren</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v1c')">⛽ Tankstelle</button>
+        </div>
+        <div class="fb" id="v1c">✅ MHD = Mindesthaltbarkeitsdatum → wichtig beim Auffüllen.</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Gegensätze (Antonyme)</div><div class="ex-sub">Was ist das Gegenteil?</div></div></div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">Das Gegenteil von <span style="font-family:'JetBrains Mono',monospace;color:var(--yellow)">„groß"</span> ist:</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','v2a')">heiß</button>
+          <button class="mc-btn" onclick="mc(this,'right','v2a')">klein</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v2a')">schnell</button>
+        </div>
+        <div class="fb" id="v2a">✅ groß ↔ klein (большой ↔ маленький)</div>
+      </div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">Das Gegenteil von <span style="font-family:'JetBrains Mono',monospace;color:var(--yellow)">„mit Zucker"</span> ist:</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','v2b')">mit Milch</button>
+          <button class="mc-btn" onclick="mc(this,'right','v2b')">ohne Zucker</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v2b')">zum Mitnehmen</button>
+        </div>
+        <div class="fb" id="v2b">✅ mit Zucker ↔ ohne Zucker</div>
+      </div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">Das Gegenteil von <span style="font-family:'JetBrains Mono',monospace;color:var(--yellow)">„abgelaufen"</span> ist:</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','v2c')">frisch / noch haltbar</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v2c')">ausverkauft</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v2c')">leer</button>
+        </div>
+        <div class="fb" id="v2c">✅ abgelaufen ↔ frisch / noch haltbar</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Großes Zuordnungsspiel</div><div class="ex-sub">5 Paare — verbinde alle!</div></div></div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="match-wrap">
+          <div class="match-col">
+            <div class="match-item de-item" data-pair="1" onclick="matchClick(this,'mv3')">aufschäumen</div>
+            <div class="match-item de-item" data-pair="2" onclick="matchClick(this,'mv3')">anbraten</div>
+            <div class="match-item de-item" data-pair="3" onclick="matchClick(this,'mv3')">auffüllen</div>
+            <div class="match-item de-item" data-pair="4" onclick="matchClick(this,'mv3')">abgelehnt</div>
+            <div class="match-item de-item" data-pair="5" onclick="matchClick(this,'mv3')">ausverkauft</div>
+          </div>
+          <div class="match-col">
+            <div class="match-item ru-item" data-pair="3" onclick="matchClick(this,'mv3')">пополнять · толтуруу</div>
+            <div class="match-item ru-item" data-pair="1" onclick="matchClick(this,'mv3')">взбивать (молоко) · сүт</div>
+            <div class="match-item ru-item" data-pair="5" onclick="matchClick(this,'mv3')">распродано · сатылды</div>
+            <div class="match-item ru-item" data-pair="2" onclick="matchClick(this,'mv3')">обжарить · кууруу</div>
+            <div class="match-item ru-item" data-pair="4" onclick="matchClick(this,'mv3')">отклонён · четке кагылган</div>
+          </div>
+        </div>
+        <div class="fb" id="fb-mv3" data-module="wortschatz"></div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Wo sagt man das?</div><div class="ex-sub">Erkenne den Kontext</div></div></div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q"><span class="de-big">„Bitte PIN eingeben."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','v4a')">🧾 An der Kasse beim Bezahlen</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v4a')">🍳 In der Küche</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v4a')">📦 Im Lager</button>
+        </div>
+        <div class="fb" id="v4a">✅ PIN eingeben = an der Kasse, beim Kartenzahlen.</div>
+      </div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q"><span class="de-big">„Alte Ware nach vorne stellen!"</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','v4b')">⛽ An der Tankstelle</button>
+          <button class="mc-btn" onclick="mc(this,'right','v4b')">📦 Beim Auffüllen der Regale</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','v4b')">☕ Im Kaffeebereich</button>
+        </div>
+        <div class="fb" id="v4b">✅ FIFO-Prinzip — beim Einräumen der Regale.</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Wort erraten</div><div class="ex-sub">Lies die Beschreibung und finde das Wort</div></div></div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">„Ein kleiner Papierzettel mit dem Kaufpreis, den der Kassierer nach dem Bezahlen gibt" = der K…</div>
+        <div class="blank-wrap"><input class="blank-input" id="vr5a" placeholder="K..."><button class="chk-btn" onclick="checkFill1('vr5a','kassenbon','fb-vr5a','wortschatz')">✓</button></div>
+        <div class="fb" id="fb-vr5a">✅ der Kassenbon = чек!</div>
+      </div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">„Geld, das der Kassierer dem Kunden zurückgibt, weil er zu viel bezahlt hat" = das W…</div>
+        <div class="blank-wrap"><input class="blank-input" id="vr5b" placeholder="W..."><button class="chk-btn" onclick="checkFill1('vr5b','wechselgeld','fb-vr5b','wortschatz')">✓</button></div>
+        <div class="fb" id="fb-vr5b">✅ das Wechselgeld = сдача!</div>
+      </div>
+      <div class="ex-box" data-module="wortschatz">
+        <div class="ex-q">„Ein Raum hinter dem Geschäft, wo Produkte gelagert werden" = das L…</div>
+        <div class="blank-wrap"><input class="blank-input" id="vr5c" placeholder="L..."><button class="chk-btn" onclick="checkFill1('vr5c','lager','fb-vr5c','wortschatz')">✓</button></div>
+        <div class="fb" id="fb-vr5c">✅ das Lager = склад!</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">6</div><div><div class="ex-title">Satz ergänzen</div><div class="ex-sub">Fülle die Lücke mit dem passenden Wort</div></div></div>
+      <div class="ex-box" data-module="wortschatz">
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          1. Guten Morgen! <input class="blank-input" id="ws6a" placeholder="?"> ich Ihnen helfen? (Darf/Kann)<br>
+          2. Das <input class="blank-input" id="ws6b" placeholder="?"> 4,80 Euro. (macht/ist)<br>
+          3. Einen <input class="blank-input" id="ws6c" placeholder="?"> bitte — ich frage meinen Kollegen. (Moment/Tag)
+        </p>
+        <button class="chk-btn" onclick="checkFill4('ws6a','darf','ws6b','macht','ws6c','moment','x','x','fb-ws6','wortschatz')">Überprüfen</button>
+        <div class="fb" id="fb-ws6">✅ Darf · macht · Moment</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GRAMMATIK ══ -->
+  <div id="stab-grammatik" class="stab">
+    <div class="sh"><div class="sn">07</div><div class="si"><h2>Grammatik A2</h2><p>Artikel, Modalverben, Perfekt, Dativ, Konjunktiv II</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-grammatik" style="width:0%"></div></div>
+
+    <div class="gbox"><h3>Thema 1 — Artikel im Akkusativ</h3>
+      <div class="grule">der → den/einen · die → die/eine · das → das/ein</div>
+      <div class="gex">Ich möchte <span>einen</span> Kaffee. | Ich kaufe <span>eine</span> Bratwurst. | Ich nehme <span>ein</span> Schnitzel.</div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Akkusativ — richtiger Artikel</div></div></div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q">Wähle den richtigen Artikel:</div>
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          1. Ich möchte <select class="field-select" id="g1a" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px"><option value="">?</option><option>einen</option><option>eine</option><option>ein</option></select> Cappuccino. (der Cappuccino)<br>
+          2. Wir haben <select class="field-select" id="g1b" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px"><option value="">?</option><option>einen</option><option>eine</option><option>ein</option></select> Tüte dabei. (die Tüte)<br>
+          3. Ich kaufe <select class="field-select" id="g1c" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px"><option value="">?</option><option>einen</option><option>eine</option><option>ein</option></select> Schnitzel. (das Schnitzel)<br>
+          4. Er bestellt <select class="field-select" id="g1d" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px"><option value="">?</option><option>einen</option><option>eine</option><option>ein</option></select> Espresso. (der Espresso)<br>
+          5. Sie kauft <select class="field-select" id="g1e" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px"><option value="">?</option><option>einen</option><option>eine</option><option>ein</option></select> Bratwurst. (die Bratwurst)
+        </p>
+        <button class="chk-btn" onclick="checkSelects(['g1a','g1b','g1c','g1d','g1e'],['einen','eine','ein','einen','eine'],'fb-g1','grammatik')">Überprüfen</button>
+        <div class="fb" id="fb-g1">✅ 1.einen 2.eine 3.ein 4.einen 5.eine</div>
+      </div>
+    </div>
+
+    <div class="gbox"><h3>Thema 2 — Modalverben</h3>
+      <div class="grule">müssen (должен) · können (мочь) · dürfen (разрешено) · möchten (хотеть) · sollen (должен по указанию)</div>
+      <div class="gex">Ich <span>muss</span> das MHD prüfen. | <span>Darf</span> ich helfen? | Ich <span>möchte</span> einen Kaffee.</div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Modalverben einsetzen</div></div></div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q">Welches Modalverb passt?</div>
+        <div class="ex-q" style="margin-top:8px"><span class="de-big">„Ich ___ das Regal heute auffüllen." (Pflicht/обязан)</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','gm2a')">muss</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gm2a')">darf</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gm2a')">möchte</button>
+        </div>
+        <div class="fb" id="gm2a">✅ „muss" = Pflicht/обязан. Ich muss das Regal auffüllen.</div>
+      </div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q"><span class="de-big">„___ ich Ihnen helfen?" (höfliche Frage/вежливо)</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','gm2b')">Darf</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gm2b')">Muss</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gm2b')">Soll</button>
+        </div>
+        <div class="fb" id="gm2b">✅ „Darf ich...?" = höfliche Erlaubnisfrage. Sehr wichtig im Servicebereich!</div>
+      </div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q"><span class="de-big">„Sie ___ hier nicht parken." (verboten)</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','gm2c')">müssen</button>
+          <button class="mc-btn" onclick="mc(this,'right','gm2c')">dürfen … nicht</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gm2c')">möchten</button>
+        </div>
+        <div class="fb" id="gm2c">✅ „dürfen nicht" = verboten. „Sie dürfen hier nicht parken."</div>
+      </div>
+    </div>
+
+    <div class="gbox"><h3>Thema 3 — Perfekt (прошедшее время)</h3>
+      <div class="grule">haben/sein + Partizip II am Satzende</div>
+      <div class="gex">kaufen → ge<span>kauf</span>t | bezahlen → bezahl<span>t</span> | kommen → ge<span>kommen</span></div>
+      <div class="gex">Ich <span>habe</span> den Kaffee ge<span>macht</span>. | Er <span>hat</span> bar be<span>zahlt</span>. | Sie <span>ist</span> ge<span>kommen</span>.</div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Perfekt bilden</div></div></div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q">Setze das Verb ins Perfekt:</div>
+        <div class="ex-q" style="margin-top:8px"><span class="de-big">„Der Gast ___ mit Karte ___." (bezahlen)</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','gp3a')">ist … bezahlt</button>
+          <button class="mc-btn" onclick="mc(this,'right','gp3a')">hat … bezahlt</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gp3a')">hat … bezahlen</button>
+        </div>
+        <div class="fb" id="gp3a">✅ „hat bezahlt" — bezahlen → Partizip II: bezahlt (ohne ge-, da Vorsilbe be-)</div>
+      </div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q"><span class="de-big">„Ich ___ den Kaffee ___." (machen)</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','gp3b')">habe … gemacht</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gp3b')">bin … gemacht</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gp3b')">habe … machen</button>
+        </div>
+        <div class="fb" id="gp3b">✅ „habe gemacht" — machen → gemacht (ge- + Stamm + t)</div>
+      </div>
+    </div>
+
+    <div class="gbox"><h3>Thema 4 — Dativ (дательный падеж)</h3>
+      <div class="grule">Präpositionen mit Dativ: mit, in, an, auf, bei, nach, von, zu, aus</div>
+      <div class="grule">der/das → dem · die → der · (Plural → den)</div>
+      <div class="gex">Ich arbeite an <span>der Kasse</span>. (die Kasse → der Kasse im Dativ)</div>
+      <div class="gex">Die Ware ist im Lager. (in + dem = <span>im</span>)</div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Dativ — richtiger Artikel</div></div></div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q">Wähle den richtigen Dativartikel:</div>
+        <div class="ex-q" style="margin-top:8px"><span class="de-big">„Die Ware ist in ___ Lager." (das Lager)</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','gd4a')">die</button>
+          <button class="mc-btn" onclick="mc(this,'right','gd4a')">dem → im</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gd4a')">der</button>
+        </div>
+        <div class="fb" id="gd4a">✅ „im Lager" (in + dem = im). das Lager → dem Lager im Dativ.</div>
+      </div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q"><span class="de-big">„Ich arbeite an ___ Kasse." (die Kasse)</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','gd4b')">die</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gd4b')">dem</button>
+          <button class="mc-btn" onclick="mc(this,'right','gd4b')">der</button>
+        </div>
+        <div class="fb" id="gd4b">✅ „an der Kasse" — die Kasse → der Kasse im Dativ.</div>
+      </div>
+    </div>
+
+    <div class="gbox"><h3>Thema 5 — Trennbare Verben (разделяемые)</h3>
+      <div class="grule">auf|füllen → Ich fülle das Regal <span style="color:var(--orange)">auf</span>.</div>
+      <div class="grule">ein|lagern → Wir lagern die Ware <span style="color:var(--orange)">ein</span>.</div>
+      <div class="gex">Die Vorsilbe geht ans <span>Satzende!</span></div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Trennbare Verben — Vorsilbe einsetzen</div></div></div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q">Welche Vorsilbe fehlt?</div>
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          1. Ich fülle das Regal ___. (auf|füllen) → <input class="blank-input" id="gt5a" placeholder="?"><br>
+          2. Wir lagern die Ware ___. (ein|lagern) → <input class="blank-input" id="gt5b" placeholder="?"><br>
+          3. Ich rechne die Kasse ___. (ab|rechnen) → <input class="blank-input" id="gt5c" placeholder="?"><br>
+          4. Der Zug hält um 8 Uhr ___. (an|halten) → <input class="blank-input" id="gt5d" placeholder="?">
+        </p>
+        <button class="chk-btn" onclick="checkFill4('gt5a','auf','gt5b','ein','gt5c','ab','gt5d','an','fb-gt5','grammatik')">Überprüfen</button>
+        <div class="fb" id="fb-gt5">✅ 1.auf 2.ein 3.ab 4.an</div>
+      </div>
+    </div>
+
+    <div class="gbox"><h3>Thema 6 — Konjunktiv II (вежливые просьбы)</h3>
+      <div class="grule">würde + Inf. | hätte | wäre | könnte</div>
+      <div class="gex">Ich <span>hätte gerne</span> ein Schnitzel. (вежливый заказ)</div>
+      <div class="gex"><span>Könnten Sie</span> das wiederholen? (вежливая просьба)</div>
+    </div>
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">6</div><div><div class="ex-title">Konjunktiv II — höfliche Sätze</div></div></div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q">Welcher Satz ist höflicher?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','gk6a')">„Warten Sie!"</button>
+          <button class="mc-btn" onclick="mc(this,'right','gk6a')">„Würden Sie bitte einen Moment warten?"</button>
+        </div>
+        <div class="fb" id="gk6a">✅ Konjunktiv II macht Bitten viel höflicher — sehr wichtig im Kundenservice!</div>
+      </div>
+      <div class="ex-box" data-module="grammatik">
+        <div class="ex-q">Wie bestellt man höflich? <span class="de-big">„Ich ___ gerne einen Kaffee."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','gk6b')">werde</button>
+          <button class="mc-btn" onclick="mc(this,'right','gk6b')">hätte</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','gk6b')">will</button>
+        </div>
+        <div class="fb" id="gk6b">✅ „Ich hätte gerne..." — die höflichste Form der Bestellung!</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">7</div><div><div class="ex-title">W-Fragen einsetzen</div><div class="ex-sub">Wer / Was / Wo / Wann / Wie viel / Welche</div></div></div>
+      <div class="ex-box" data-module="grammatik">
+        <p style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:2.2">
+          1. <input class="blank-input" id="gw7a" placeholder="?"> kostet der Kaffee? (сколько стоит)<br>
+          2. <input class="blank-input" id="gw7b" placeholder="?"> ist die Kasse? (где)<br>
+          3. <input class="blank-input" id="gw7c" placeholder="?"> Zapfsäule hatten Sie? (какая)<br>
+          4. <input class="blank-input" id="gw7d" placeholder="?"> möchten Sie? (что)<br>
+          5. <input class="blank-input" id="gw7e" placeholder="?"> kommt die Lieferung? (когда)
+        </p>
+        <button class="chk-btn" onclick="checkFill5('gw7a','wie viel','gw7b','wo','gw7c','welche','gw7d','was','gw7e','wann','fb-gw7','grammatik')">Überprüfen</button>
+        <div class="fb" id="fb-gw7">✅ 1.Wie viel 2.Wo 3.Welche 4.Was 5.Wann</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ZAHLEN (NUMBERS SPEAKING PRACTICE) ══ -->
+  <div id="stab-zahlen" class="stab">
+    <div class="sh"><div class="sn">08</div><div class="si"><h2>Zahlen — Sprechübungen</h2><p>Lies die Zahl laut vor — übe das Sprechen!</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-zahlen" style="width:0%"></div></div>
+
+    <div class="gbox">
+      <h3>Wie spricht man Zahlen aus?</h3>
+      <div class="grule">1–12: eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf</div>
+      <div class="grule">13–19: dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn</div>
+      <div class="grule">20, 30... : zwanzig dreißig vierzig fünfzig sechzig siebzig achtzig neunzig hundert</div>
+      <div class="grule">21 = einundzwanzig | 35 = fünfunddreißig | 48 = achtundvierzig</div>
+      <div class="gex">Preise: 3,50 € = <span>„drei Euro fünfzig"</span> | 12,80 € = <span>„zwölf Euro achtzig"</span></div>
+      <div class="gex">Zeit: 7:30 = <span>„halb acht"</span> | 8:15 = <span>„Viertel nach acht"</span></div>
+    </div>
+
+    <div class="tip"><strong>🗣️ Sprechübung:</strong> Schau die Zahl an, lies sie laut auf Deutsch vor, dann klicke auf das Feld um die Aussprache zu sehen. Klicke ✅ wenn du es richtig hattest, oder ❌ wenn nicht.</div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Preise sprechen — Kassentraining</div><div class="ex-sub">Lies die Preise laut vor — как кассир</div></div></div>
+      <div class="num-grid" id="speak-prices"></div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Große Beträge — Tankstelle</div><div class="ex-sub">Größere Beträge wie an der Tankstelle</div></div></div>
+      <div class="num-grid" id="speak-large"></div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Uhrzeiten sprechen — Schichten und Bestellungen</div><div class="ex-sub">Wie viel Uhr ist es?</div></div></div>
+      <div class="num-grid" id="speak-times"></div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Mengen und Stückzahlen</div><div class="ex-sub">Wie viele Stück? — beim Warenauffüllen</div></div></div>
+      <div class="num-grid" id="speak-quantities"></div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Zahlen erkennen — Hörverstehen</div><div class="ex-sub">Lies die Zahl auf Deutsch und wähle die richtige Zahl</div></div></div>
+      <div class="ex-box" data-module="zahlen">
+        <div class="ex-q">Welche Zahl bedeutet: <span class="de-big">„siebenunddreißig"</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','z5a')">73</button>
+          <button class="mc-btn" onclick="mc(this,'right','z5a')">37</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','z5a')">27</button>
+        </div>
+        <div class="fb" id="z5a">✅ sieben + und + dreißig = 37. Einheiten kommen VOR den Zehnern!</div>
+      </div>
+      <div class="ex-box" data-module="zahlen">
+        <div class="ex-q">Welche Uhrzeit bedeutet: <span class="de-big">„halb neun"</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','z5b')">9:00 Uhr</button>
+          <button class="mc-btn" onclick="mc(this,'right','z5b')">8:30 Uhr</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','z5b')">8:00 Uhr</button>
+        </div>
+        <div class="fb" id="z5b">✅ „halb neun" = 30 Minuten VOR neun = 8:30. Nicht 9:30!</div>
+      </div>
+      <div class="ex-box" data-module="zahlen">
+        <div class="ex-q">Welcher Betrag ist: <span class="de-big">„neunzehn Euro fünfundneunzig"</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','z5c')">9,95 €</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','z5c')">99,95 €</button>
+          <button class="mc-btn" onclick="mc(this,'right','z5c')">19,95 €</button>
+        </div>
+        <div class="fb" id="z5c">✅ neunzehn (19) Euro fünfundneunzig (95 Cent) = 19,95 €</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">6</div><div><div class="ex-title">Ordnungszahlen — Zapfsäulennummern</div><div class="ex-sub">Erste, zweite, dritte... — an der Tankstelle</div></div></div>
+      <div class="gbox"><h3>Ordinalzahlen</h3>
+        <div class="grule">1. erste · 2. zweite · 3. dritte · 4. vierte · 5. fünfte · 7. siebte · 8. achte</div>
+      </div>
+      <div class="ex-box" data-module="zahlen">
+        <div class="ex-q"><span class="de-big">„Welche Zapfsäule? — Die ___ Säule links."</span> (3.)</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','z6a')">dreite</button>
+          <button class="mc-btn" onclick="mc(this,'right','z6a')">dritte</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','z6a')">drei</button>
+        </div>
+        <div class="fb" id="z6a">✅ 3. = dritte (Ausnahme! Nicht „dreite")</div>
+      </div>
+      <div class="ex-box" data-module="zahlen">
+        <div class="ex-q"><span class="de-big">„Ich arbeite in der ___ Schicht." (1.)</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','z6b')">ersten</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','z6b')">erste</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','z6b')">eins</button>
+        </div>
+        <div class="fb" id="z6b">✅ „in der ersten Schicht" — Dativ: erste → ersten</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FÄLLE — LEKTION 1 ══ -->
+  <div id="stab-faelle" class="stab">
+    <div class="sh"><div class="sn">G1</div><div class="si"><h2>Die 4 Fälle</h2><p>Lektion 1 — Nominativ, Akkusativ, Dativ, Genitiv</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-faelle" style="width:0%"></div></div>
+
+    <!-- EINLEITUNG — Yehor-style -->
+    <div style="background:linear-gradient(135deg,#fff8f0,#fff3e8);border:1px solid #f0d0b0;border-radius:16px;padding:24px;margin-bottom:24px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div style="width:44px;height:44px;background:var(--orange);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🎓</div>
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--orange)">Was sind Fälle? — Was sind Kasus?</div>
+          <div style="font-size:12px;color:var(--muted)">Lektion 1 von vielen • Niveau A2</div>
+        </div>
+      </div>
+      <p style="font-size:14px;color:#3a3a4a;line-height:1.8;margin-bottom:12px">
+        Im Deutschen gibt es <strong>4 Fälle</strong> (Kasus). Der Fall zeigt uns, <strong>welche Rolle</strong> ein Wort im Satz spielt. Das klingt kompliziert — aber keine Angst! Wir lernen das Schritt für Schritt.
+      </p>
+      <p style="font-size:13px;color:#5a5a7a;line-height:1.7">
+        Кыргызча: Немис тилинде 4 «жөндөмө» бар. Алар сөздүн сүйлөмдөгү ролун көрсөтөт — субъект, объект ж.б.
+      </p>
+    </div>
+
+    <!-- DIE VIER FÄLLE ÜBERSICHT -->
+    <span class="slabel">🗺️ Die 4 Fälle im Überblick</span>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px">
+      <div style="background:#fff;border:2px solid #4895ef;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(72,149,239,.12)">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span style="background:#4895ef;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;padding:4px 12px;border-radius:8px">NOMINATIV</span>
+          <span style="font-size:12px;color:var(--muted)">Fall 1</span>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#1a1d2e;margin-bottom:6px">Wer? Was? → das Subjekt</div>
+        <div style="font-size:13px;color:#5a6280;line-height:1.6">Wer handelt? Wer macht etwas?<br><span style="font-style:italic">Кто? Что? — субъект действия</span></div>
+        <div style="background:#f0f7ff;border-radius:8px;padding:10px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">
+          <span style="color:#4895ef;font-weight:700">Der Kellner</span> bringt den Kaffee.<br>
+          <span style="font-size:11px;color:#8890a8">Официант приносит кофе.</span>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:2px solid #e85c1a;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(232,92,26,.12)">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span style="background:#e85c1a;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;padding:4px 12px;border-radius:8px">AKKUSATIV</span>
+          <span style="font-size:12px;color:var(--muted)">Fall 2</span>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#1a1d2e;margin-bottom:6px">Wen? Was? → das Objekt</div>
+        <div style="font-size:13px;color:#5a6280;line-height:1.6">Was wird gemacht / bewegt?<br><span style="font-style:italic">Кого? Что? — прямое дополнение</span></div>
+        <div style="background:#fff8f5;border-radius:8px;padding:10px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">
+          Der Kellner bringt <span style="color:#e85c1a;font-weight:700">den Kaffee</span>.<br>
+          <span style="font-size:11px;color:#8890a8">кофе — объект действия</span>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:2px solid #1a9e6e;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(26,158,110,.12)">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span style="background:#1a9e6e;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;padding:4px 12px;border-radius:8px">DATIV</span>
+          <span style="font-size:12px;color:var(--muted)">Fall 3</span>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#1a1d2e;margin-bottom:6px">Wem? → indirektes Objekt</div>
+        <div style="font-size:13px;color:#5a6280;line-height:1.6">Für wen / an wen geht etwas?<br><span style="font-style:italic">Кому? — косвенное дополнение</span></div>
+        <div style="background:#f0faf6;border-radius:8px;padding:10px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">
+          Ich gebe <span style="color:#1a9e6e;font-weight:700">dem Gast</span> den Bon.<br>
+          <span style="font-size:11px;color:#8890a8">Я даю гостю чек.</span>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:2px solid #7b2d8b;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(123,45,139,.12)">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span style="background:#7b2d8b;color:#fff;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;padding:4px 12px;border-radius:8px">GENITIV</span>
+          <span style="font-size:12px;color:var(--muted)">Fall 4</span>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#1a1d2e;margin-bottom:6px">Wessen? → Besitz / Zugehörigkeit</div>
+        <div style="font-size:13px;color:#5a6280;line-height:1.6">Wem gehört etwas?<br><span style="font-style:italic">Чей? — принадлежность</span></div>
+        <div style="background:#faf5fc;border-radius:8px;padding:10px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">
+          Das ist die Tasse <span style="color:#7b2d8b;font-weight:700">des Gastes</span>.<br>
+          <span style="font-size:11px;color:#8890a8">Это чашка гостя.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARTIKEL-TABELLE — Herzstück der Lektion -->
+    <span class="slabel">📋 Die Artikel in allen 4 Fällen</span>
+    <div class="tip"><strong>💡 Тип Йегора:</strong> Выучи эту таблицу наизусть — она основа всей немецкой грамматики! Смотри на изменения: только <strong>der (→ den, dem, des)</strong> сильно меняется. die и das — почти без изменений.</div>
+
+    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:24px;box-shadow:0 2px 8px rgba(0,0,0,.07)">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="background:#1e2235">
+            <th style="padding:12px 16px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#8090b8;border-bottom:2px solid #2e3455">Fall</th>
+            <th style="padding:12px 16px;text-align:center;font-size:13px;font-weight:700;color:#4895ef;border-bottom:2px solid #2e3455">maskulin<br><span style="font-weight:400;font-size:11px;color:#6070a0">мужской</span></th>
+            <th style="padding:12px 16px;text-align:center;font-size:13px;font-weight:700;color:#e85c7a;border-bottom:2px solid #2e3455">feminin<br><span style="font-weight:400;font-size:11px;color:#6070a0">женский</span></th>
+            <th style="padding:12px 16px;text-align:center;font-size:13px;font-weight:700;color:#06d6a0;border-bottom:2px solid #2e3455">neutrum<br><span style="font-weight:400;font-size:11px;color:#6070a0">средний</span></th>
+            <th style="padding:12px 16px;text-align:center;font-size:13px;font-weight:700;color:#ffd166;border-bottom:2px solid #2e3455">Plural<br><span style="font-weight:400;font-size:11px;color:#6070a0">мн. число</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:12px 16px;font-weight:700;color:#4895ef;font-size:13px">
+              <span style="background:#e8f0ff;padding:3px 8px;border-radius:6px">NOM.</span><br>
+              <span style="font-size:11px;font-weight:400;color:var(--muted)">Wer? Was?</span>
+            </td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#4895ef">der / ein</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#e85c7a">die / eine</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#1a9e6e">das / ein</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#8a6a00">die / —</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);background:#fafbff">
+            <td style="padding:12px 16px;font-weight:700;color:#e85c1a;font-size:13px">
+              <span style="background:#fff3ee;padding:3px 8px;border-radius:6px">AKK.</span><br>
+              <span style="font-size:11px;font-weight:400;color:var(--muted)">Wen? Was?</span>
+            </td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#e85c1a">
+              <span style="text-decoration:line-through;color:#ccc;font-size:12px">der</span> <span style="color:#e85c1a">den / einen</span>
+            </td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:400;color:#888">die / eine</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:400;color:#888">das / ein</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:400;color:#888">die / —</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:12px 16px;font-weight:700;color:#1a9e6e;font-size:13px">
+              <span style="background:#e6f9f3;padding:3px 8px;border-radius:6px">DAT.</span><br>
+              <span style="font-size:11px;font-weight:400;color:var(--muted)">Wem?</span>
+            </td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#1a9e6e">dem / einem</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#1a9e6e">der / einer</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#1a9e6e">dem / einem</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#1a9e6e">den / —</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 16px;font-weight:700;color:#7b2d8b;font-size:13px">
+              <span style="background:#faf0fc;padding:3px 8px;border-radius:6px">GEN.</span><br>
+              <span style="font-size:11px;font-weight:400;color:var(--muted)">Wessen?</span>
+            </td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#7b2d8b">des / eines</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#7b2d8b">der / einer</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#7b2d8b">des / eines</td>
+            <td style="padding:12px 16px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:#7b2d8b">der / —</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ESELSBRÜCKE -->
+    <div style="background:#fffbec;border:1px solid #ffe090;border-left:5px solid #d4900a;border-radius:0 12px 12px 0;padding:16px 20px;margin-bottom:24px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:#b07800;margin-bottom:10px">💡 ESELSBRÜCKE — Wie Yehor es erklärt</div>
+      <p style="font-size:14px;color:#5a4010;line-height:1.8;margin-bottom:8px">
+        <strong>Nur der maskuline Artikel ändert sich im Akkusativ!</strong><br>
+        <code style="background:#fff3c0;padding:2px 6px;border-radius:4px;font-size:13px">der → den</code> &nbsp;(nur Maskulinum!)<br>
+        Feminin und Neutrum bleiben gleich im Nominativ und Akkusativ.
+      </p>
+      <p style="font-size:13px;color:#7a6020;line-height:1.7">
+        <strong>Merke:</strong> Die Frage bestimmt den Fall:<br>
+        <span style="color:#4895ef">■</span> <strong>Wer handelt?</strong> → Nominativ &nbsp;|&nbsp;
+        <span style="color:#e85c1a">■</span> <strong>Wen/Was bekommt?</strong> → Akkusativ &nbsp;|&nbsp;
+        <span style="color:#1a9e6e">■</span> <strong>Wem gebe ich?</strong> → Dativ
+      </p>
+    </div>
+
+    <!-- BEISPIELE AUS DER ARBEIT -->
+    <span class="slabel">💼 Beispiele aus dem Arbeitsalltag bei Tank & Rast</span>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px">
+
+      <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <span style="background:#e8f0ff;color:#2c5abd;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">NOMINATIV</span>
+          <span style="font-size:12px;color:var(--muted)">Wer macht etwas?</span>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;margin-bottom:6px">
+          <span style="color:#2c5abd;font-weight:700;background:#e8f0ff;padding:2px 6px;border-radius:4px">Der Gast</span> möchte einen Kaffee.
+        </div>
+        <div style="font-size:12px;color:#8890a8">Der Gast = Subjekt → Nominativ (wer möchte?) · Гость — субъект</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;margin-bottom:6px">
+          <span style="color:#2c5abd;font-weight:700;background:#e8f0ff;padding:2px 6px;border-radius:4px">Die Kollegin</span> füllt das Regal auf.
+        </div>
+        <div style="font-size:12px;color:#8890a8">Die Kollegin = Subjekt → Nominativ · Коллега — субъект</div>
+      </div>
+
+      <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <span style="background:#fff3ee;color:#b04010;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">AKKUSATIV</span>
+          <span style="font-size:12px;color:var(--muted)">Was wird gemacht / gegeben?</span>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;margin-bottom:6px">
+          Ich mache <span style="color:#b04010;font-weight:700;background:#fff3ee;padding:2px 6px;border-radius:4px">einen Cappuccino</span>.
+        </div>
+        <div style="font-size:12px;color:#8890a8">einen Cappuccino = Akkusativ (was mache ich?) · der Cappuccino → <strong>den/einen</strong></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;margin-bottom:6px">
+          Wir füllen <span style="color:#b04010;font-weight:700;background:#fff3ee;padding:2px 6px;border-radius:4px">das Regal</span> auf.
+        </div>
+        <div style="font-size:12px;color:#8890a8">das Regal = Akkusativ (was füllen wir?) · das → <strong>das</strong> (neutrum, bleibt gleich!)</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;margin-bottom:6px">
+          Bitte zeigen Sie <span style="color:#b04010;font-weight:700;background:#fff3ee;padding:2px 6px;border-radius:4px">die Quittung</span>.
+        </div>
+        <div style="font-size:12px;color:#8890a8">die Quittung = Akkusativ · die → <strong>die</strong> (feminin, bleibt gleich!)</div>
+      </div>
+
+      <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <span style="background:#e6f9f3;color:#0f6e4a;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">DATIV</span>
+          <span style="font-size:12px;color:var(--muted)">Wem gebe ich etwas?</span>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;margin-bottom:6px">
+          Ich gebe <span style="color:#0f6e4a;font-weight:700;background:#e6f9f3;padding:2px 6px;border-radius:4px">dem Gast</span> den Bon.
+        </div>
+        <div style="font-size:12px;color:#8890a8">dem Gast = Dativ (wem gebe ich?) · der Gast → <strong>dem</strong> Gast</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;margin-bottom:6px">
+          Ich helfe <span style="color:#0f6e4a;font-weight:700;background:#e6f9f3;padding:2px 6px;border-radius:4px">der Kundin</span>.
+        </div>
+        <div style="font-size:12px;color:#8890a8">der Kundin = Dativ · die Kundin → <strong>der</strong> Kundin (feminin Dativ!)</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:15px;color:#1a1d2e;margin-bottom:6px">
+          mit <span style="color:#0f6e4a;font-weight:700;background:#e6f9f3;padding:2px 6px;border-radius:4px">der Karte</span> zahlen
+        </div>
+        <div style="font-size:12px;color:#8890a8">Präposition „mit" → immer Dativ! „mit" + die Karte → <strong>der</strong> Karte</div>
+      </div>
+    </div>
+
+    <!-- DATIV PRÄPOSITIONEN -->
+    <span class="slabel">🔗 Wichtig: Dativ-Präpositionen</span>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+      <p style="font-size:13px;color:#3a4260;margin-bottom:12px">Diese Wörter verlangen <strong>immer den Dativ</strong>:</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">mit</span>
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">in</span>
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">an</span>
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">auf</span>
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">bei</span>
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">nach</span>
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">von</span>
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">zu</span>
+        <span style="background:#e6f9f3;color:#0f6e4a;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #b0e8d0;font-weight:600">aus</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e;background:#f0faf6;border-radius:8px;padding:10px">
+        an <span style="color:#0f6e4a;font-weight:700">der</span> Kasse &nbsp;|&nbsp; in <span style="color:#0f6e4a;font-weight:700">dem</span> Lager (= im Lager) &nbsp;|&nbsp; mit <span style="color:#0f6e4a;font-weight:700">der</span> Karte
+      </div>
+    </div>
+
+    <!-- ÜBUNGEN -->
+    <hr class="d">
+    <span class="slabel">✏️ Übungen — Fälle erkennen und anwenden</span>
+
+    <!-- Ü1: Fall erkennen -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Welcher Fall ist das?</div><div class="ex-sub">Erkenne den Kasus im Satz</div></div></div>
+
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Im Satz: <span class="de-big">„<span style="text-decoration:underline;color:#e85c1a">Den Kaffee</span> macht der Barista."</span>
+        Das unterstrichene Wort ist im...</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','f1a')">🔵 Nominativ — Wer?</button>
+          <button class="mc-btn" onclick="mc(this,'right','f1a')">🟠 Akkusativ — Wen/Was?</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f1a')">🟢 Dativ — Wem?</button>
+        </div>
+        <div class="fb" id="f1a">✅ Richtig! <em>den Kaffee</em> → Akkusativ. Frage: Was macht der Barista? — den Kaffee. der → <strong>den</strong> im Akkusativ (maskulin).</div>
+      </div>
+
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Im Satz: <span class="de-big">„Ich gebe <span style="text-decoration:underline;color:#1a9e6e">dem Gast</span> den Bon."</span>
+        Das unterstrichene Wort ist im...</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','f1b')">🔵 Nominativ</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f1b')">🟠 Akkusativ</button>
+          <button class="mc-btn" onclick="mc(this,'right','f1b')">🟢 Dativ — Wem?</button>
+        </div>
+        <div class="fb" id="f1b">✅ Richtig! <em>dem Gast</em> → Dativ. Frage: Wem gebe ich? → dem Gast. der Gast → <strong>dem</strong> Gast (Dativ maskulin).</div>
+      </div>
+
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Im Satz: <span class="de-big">„<span style="text-decoration:underline;color:#2c78d4">Die Kollegin</span> arbeitet an der Kasse."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','f1c')">🔵 Nominativ — Wer?</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f1c')">🟠 Akkusativ</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f1c')">🟢 Dativ</button>
+        </div>
+        <div class="fb" id="f1c">✅ Richtig! <em>Die Kollegin</em> → Nominativ. Frage: Wer arbeitet? → die Kollegin. Sie ist das Subjekt des Satzes.</div>
+      </div>
+
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Im Satz: <span class="de-big">„Er bezahlt mit <span style="text-decoration:underline;color:#1a9e6e">der Karte</span>."</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','f1d')">🔵 Nominativ</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f1d')">🟠 Akkusativ</button>
+          <button class="mc-btn" onclick="mc(this,'right','f1d')">🟢 Dativ — nach „mit"!</button>
+        </div>
+        <div class="fb" id="f1d">✅ Richtig! Nach <strong>„mit"</strong> kommt immer der Dativ! die Karte → <strong>der</strong> Karte (Dativ feminin).</div>
+      </div>
+    </div>
+
+    <!-- Ü2: Richtigen Artikel wählen -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Welcher Artikel ist richtig?</div><div class="ex-sub">Nom. / Akk. / Dativ — wähle den richtigen Artikel</div></div></div>
+
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Ich bringe <select class="field-select" id="fa2a" style="width:auto;display:inline-block;padding:4px 10px;margin:0 4px"><option value="">?</option><option>der</option><option>den</option><option>dem</option></select> Gast seinen Kaffee. (der Gast → Dativ, Wem?)</div>
+        <button class="chk-btn" onclick="checkSelectSingle('fa2a','dem','fb-fa2a','faelle')">Überprüfen</button>
+        <div class="fb" id="fb-fa2a">✅ <strong>dem</strong> Gast — Dativ maskulin! Der Gast bekommt etwas → Wem? → dem.</div>
+      </div>
+
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Ich sehe <select class="field-select" id="fa2b" style="width:auto;display:inline-block;padding:4px 10px;margin:0 4px"><option value="">?</option><option>die</option><option>der</option><option>den</option></select> Kundin an der Tür. (die Kundin → Akkusativ, Wen?)</div>
+        <button class="chk-btn" onclick="checkSelectSingle('fa2b','die','fb-fa2b','faelle')">Überprüfen</button>
+        <div class="fb" id="fb-fa2b">✅ <strong>die</strong> Kundin — Akkusativ feminin! Feminin bleibt gleich: die → die.</div>
+      </div>
+
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q"><select class="field-select" id="fa2c" style="width:auto;display:inline-block;padding:4px 10px;margin:0 4px"><option value="">?</option><option>Der</option><option>Den</option><option>Dem</option></select> Kaffee kostet 3,50 Euro. (der Kaffee → Nominativ, Wer/Was?)</div>
+        <button class="chk-btn" onclick="checkSelectSingle('fa2c','der','fb-fa2c','faelle')">Überprüfen</button>
+        <div class="fb" id="fb-fa2c">✅ <strong>Der</strong> Kaffee — Nominativ maskulin! Was kostet etwas? → der Kaffee ist das Subjekt.</div>
+      </div>
+
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Wir tanken in <select class="field-select" id="fa2d" style="width:auto;display:inline-block;padding:4px 10px;margin:0 4px"><option value="">?</option><option>die</option><option>der</option><option>dem</option></select> Nähe von München. (die Nähe → Dativ nach „in")</div>
+        <button class="chk-btn" onclick="checkSelectSingle('fa2d','der','fb-fa2d','faelle')">Überprüfen</button>
+        <div class="fb" id="fb-fa2d">✅ <strong>der</strong> Nähe — Dativ feminin! Nach „in" (Lage) → immer Dativ. die → der.</div>
+      </div>
+    </div>
+
+    <!-- Ü3: Lückentext -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Lückentext — Artikel einsetzen</div><div class="ex-sub">Setze den richtigen Artikel ein: den / dem / der / die / das</div></div></div>
+      <div class="ex-box" data-module="faelle">
+        <p style="font-size:14px;color:#2a2d3e;line-height:2.4;margin-bottom:12px">
+          1. <input class="blank-input" id="fl3a" placeholder="?"> Kassierer steht an der Kasse. (der Kassierer, Nom.)<br>
+          2. Ich mache <input class="blank-input" id="fl3b" placeholder="?"> Cappuccino. (der Cappuccino, Akk.)<br>
+          3. Er gibt <input class="blank-input" id="fl3c" placeholder="?"> Kundin den Wechselgeld. (die Kundin, Dat.)<br>
+          4. Wir fahren mit <input class="blank-input" id="fl3d" placeholder="?"> Bus zur Arbeit. (der Bus, Dat.)<br>
+          5. <input class="blank-input" id="fl3e" placeholder="?"> Regal ist leer. (das Regal, Nom.)
+        </p>
+        <button class="chk-btn" onclick="checkFill5('fl3a','der','fl3b','einen','fl3c','der','fl3d','dem','fl3e','das','fb-fl3','faelle')">Überprüfen</button>
+        <div class="fb" id="fb-fl3">✅ 1. Der (Nom. m.) · 2. einen (Akk. m.) · 3. der (Dat. f.) · 4. dem (Dat. m.) · 5. Das (Nom. n.)</div>
+      </div>
+    </div>
+
+    <!-- Ü4: Frage → Fall -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">4</div><div><div class="ex-title">Frage → welcher Fall?</div><div class="ex-sub">Welche Frage gehört zu welchem Fall?</div></div></div>
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Die Frage <span class="de-big">„Wen ruft der Chef?"</span> zeigt welchen Fall?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','f4a')">Nominativ</button>
+          <button class="mc-btn" onclick="mc(this,'right','f4a')">Akkusativ</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f4a')">Dativ</button>
+        </div>
+        <div class="fb" id="f4a">✅ Richtig! „Wen?" → immer Akkusativ! Wen ruft er? → das direkte Objekt.</div>
+      </div>
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q"><span class="de-big">„Wem bringt er den Kaffee?"</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','f4b')">Nominativ</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f4b')">Akkusativ</button>
+          <button class="mc-btn" onclick="mc(this,'right','f4b')">Dativ</button>
+        </div>
+        <div class="fb" id="f4b">✅ Richtig! „Wem?" → immer Dativ! Die Person, die etwas bekommt.</div>
+      </div>
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q"><span class="de-big">„Wer hat die Bestellung aufgenommen?"</span></div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'right','f4c')">Nominativ</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f4c')">Akkusativ</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','f4c')">Dativ</button>
+        </div>
+        <div class="fb" id="f4c">✅ Richtig! „Wer?" → Nominativ! Die Person, die etwas tut = Subjekt.</div>
+      </div>
+    </div>
+
+    <!-- Ü5: Match — Fall und Beispiel -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">5</div><div><div class="ex-title">Fall und Beispielsatz verbinden</div><div class="ex-sub">Zuordnung: Kasus ↔ Satz</div></div></div>
+      <div class="ex-box" data-module="faelle">
+        <div class="match-wrap">
+          <div class="match-col">
+            <div class="match-item de-item" data-pair="1" onclick="matchClick(this,'mf5')" style="font-family:'Inter',sans-serif">🔵 Nominativ</div>
+            <div class="match-item de-item" data-pair="2" onclick="matchClick(this,'mf5')" style="font-family:'Inter',sans-serif">🟠 Akkusativ</div>
+            <div class="match-item de-item" data-pair="3" onclick="matchClick(this,'mf5')" style="font-family:'Inter',sans-serif">🟢 Dativ</div>
+            <div class="match-item de-item" data-pair="4" onclick="matchClick(this,'mf5')" style="font-family:'Inter',sans-serif">🟣 Genitiv</div>
+          </div>
+          <div class="match-col">
+            <div class="match-item ru-item" data-pair="3" onclick="matchClick(this,'mf5')">Ich helfe <u>dem Kunden</u>.</div>
+            <div class="match-item ru-item" data-pair="1" onclick="matchClick(this,'mf5')"><u>Der Fahrer</u> tankt Diesel.</div>
+            <div class="match-item ru-item" data-pair="4" onclick="matchClick(this,'mf5')">Das ist die Tasse <u>des Gastes</u>.</div>
+            <div class="match-item ru-item" data-pair="2" onclick="matchClick(this,'mf5')">Ich bringe <u>den Kaffee</u>.</div>
+          </div>
+        </div>
+        <div class="fb" id="fb-mf5" data-module="faelle"></div>
+      </div>
+    </div>
+
+    <!-- Ü6: Satz umformen -->
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">6</div><div><div class="ex-title">Satz komplett schreiben</div><div class="ex-sub">Schreibe den Satz mit dem richtigen Artikel</div></div></div>
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Schreibe: „Ich gebe ___ Gast ___ Kassenbon." (der Gast / Dat. + der Bon / Akk.)</div>
+        <div class="blank-wrap">
+          <input class="blank-input blank-wide" id="fs6a" placeholder="Ich gebe ...">
+          <button class="chk-btn" onclick="checkFill1('fs6a','ich gebe dem gast den kassenbon','fb-fs6a','faelle')">Prüfen</button>
+        </div>
+        <div class="fb" id="fb-fs6a">✅ „Ich gebe <strong>dem</strong> Gast <strong>den</strong> Kassenbon." — dem (Dativ m.) + den (Akk. m.)</div>
+      </div>
+      <div class="ex-box" data-module="faelle">
+        <div class="ex-q">Schreibe: „___ Kassierer macht ___ Cappuccino." (der Kassierer / Nom. + der Cappuccino / Akk.)</div>
+        <div class="blank-wrap">
+          <input class="blank-input blank-wide" id="fs6b" placeholder="... Kassierer macht ...">
+          <button class="chk-btn" onclick="checkFill1('fs6b','der kassierer macht einen cappuccino','fb-fs6b','faelle')">Prüfen</button>
+        </div>
+        <div class="fb" id="fb-fs6b">✅ „<strong>Der</strong> Kassierer macht <strong>einen</strong> Cappuccino." — Der (Nom. m.) + einen (Akk. m.)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LESETEXT ══ -->
+  <div id="stab-lesetext" class="stab">
+    <div class="sh"><div class="sn">📖</div><div class="si"><h2>Lesetext</h2><p>Ein Tag bei Tank und Rast — Leseverstehen</p></div></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-lesetext" style="width:0%"></div></div>
+
+    <!-- TEXT -->
+    <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:24px;box-shadow:0 2px 8px rgba(0,0,0,.07)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid var(--border)">
+        <div style="font-size:32px">🏪</div>
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#1a1d2e">Ein Tag bei Tank und Rast</div>
+          <div style="font-size:12px;color:var(--muted)">Lesetext · ca. 130 Wörter · Niveau A2</div>
+        </div>
+      </div>
+
+      <p style="font-size:15px;color:#1a1d2e;line-height:2;margin-bottom:16px">
+        Es ist sechs Uhr morgens. <strong style="color:#e85c1a">Der Kassierer</strong> kommt zur Arbeit und öffnet die Kasse. Bald kommen die ersten Gäste. Ein Fahrer bestellt <strong style="color:#e85c1a">einen Cappuccino</strong> und <strong style="color:#e85c1a">ein Brötchen</strong>. Der Kassierer macht <strong style="color:#1a9e6e">dem Fahrer</strong> schnell den Kaffee. Der Cappuccino kostet <strong style="color:#2c78d4">drei Euro fünfzig</strong>.
+      </p>
+      <p style="font-size:15px;color:#1a1d2e;line-height:2;margin-bottom:16px">
+        Später füllt <strong style="color:#e85c1a">die Kollegin</strong> das Regal auf. Sie prüft zuerst das <strong style="color:#7b2d8b">Mindesthaltbarkeitsdatum</strong>. Die alte Ware kommt nach vorne — das ist das FIFO-Prinzip.
+      </p>
+      <p style="font-size:15px;color:#1a1d2e;line-height:2;margin-bottom:16px">
+        An der Tankstelle tankt ein LKW-Fahrer <strong style="color:#2c78d4">fünfzig Liter</strong> Diesel. Er geht <strong style="color:#1a9e6e">zur Kasse</strong> und bezahlt mit <strong style="color:#1a9e6e">der Karte</strong>. <strong style="color:#e85c1a">Der Betrag</strong> ist <strong style="color:#2c78d4">siebenundsiebzig Euro zwanzig</strong>. Der Kassierer gibt <strong style="color:#1a9e6e">dem Fahrer</strong> die Quittung.
+      </p>
+      <p style="font-size:15px;color:#1a1d2e;line-height:2">
+        Um <strong style="color:#2c78d4">achtzehn Uhr</strong> endet die Schicht. Die Kasse wird abgerechnet. Alles stimmt. Ein guter Tag bei Tank und Rast!
+      </p>
+
+      <!-- LEGENDE -->
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <span style="font-size:12px;background:#fff3ee;border:1px solid #f0c0a0;color:#b04010;padding:3px 10px;border-radius:20px">🟠 Nominativ / Akkusativ</span>
+        <span style="font-size:12px;background:#e6f9f3;border:1px solid #a0d8c0;color:#0f6e4a;padding:3px 10px;border-radius:20px">🟢 Dativ</span>
+        <span style="font-size:12px;background:#e8f0ff;border:1px solid #a0b8e8;color:#2c5abd;padding:3px 10px;border-radius:20px">🔵 Zahlen / Preise</span>
+        <span style="font-size:12px;background:#faf0fc;border:1px solid #d0a0e0;color:#6a1a7a;padding:3px 10px;border-radius:20px">🟣 Fachbegriffe</span>
+      </div>
+    </div>
+
+    <!-- ÜBERSETZUNGSBOX -->
+    <div style="background:#f8faff;border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:24px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--muted);margin-bottom:12px">Schwierige Wörter — Сложные слова</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">öffnet</div><div style="font-size:13px;color:#5a6280">открывает · ачат</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">bestellt</div><div style="font-size:13px;color:#5a6280">заказывает · буйрутат</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">zuerst</div><div style="font-size:13px;color:#5a6280">сначала · алгач</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">prüft</div><div style="font-size:13px;color:#5a6280">проверяет · текшерет</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">endet</div><div style="font-size:13px;color:#5a6280">заканчивается · аяктайт</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">abgerechnet</div><div style="font-size:13px;color:#5a6280">подведена итог · эсеп берилет</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">stimmt</div><div style="font-size:13px;color:#5a6280">всё верно · туура</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#1a1d2e">bald</div><div style="font-size:13px;color:#5a6280">скоро · жакында</div>
+      </div>
+    </div>
+
+    <!-- LESEVERSTÄNDNIS ÜBUNGEN -->
+    <hr class="d">
+    <span class="slabel">✏️ Verständnisfragen — Понимание текста</span>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">1</div><div><div class="ex-title">Lies und antworte</div><div class="ex-sub">Beantworte die Fragen zum Text</div></div></div>
+
+      <div class="ex-box" data-module="lesetext">
+        <div class="ex-q">Wann beginnt die Schicht des Kassierers?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1a')">Um sieben Uhr morgens.</button>
+          <button class="mc-btn" onclick="mc(this,'right','lt1a')">Um sechs Uhr morgens.</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1a')">Um acht Uhr morgens.</button>
+        </div>
+        <div class="fb" id="lt1a">✅ Richtig! „Es ist sechs Uhr morgens." — Der Kassierer kommt um 6:00 Uhr.</div>
+      </div>
+
+      <div class="ex-box" data-module="lesetext">
+        <div class="ex-q">Was bestellt der erste Fahrer?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1b')">Einen Espresso und ein Sandwich.</button>
+          <button class="mc-btn" onclick="mc(this,'right','lt1b')">Einen Cappuccino und ein Brötchen.</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1b')">Einen Latte Macchiato und eine Bratwurst.</button>
+        </div>
+        <div class="fb" id="lt1b">✅ Richtig! „Ein Fahrer bestellt einen Cappuccino und ein Brötchen."</div>
+      </div>
+
+      <div class="ex-box" data-module="lesetext">
+        <div class="ex-q">Wie viel kostet der Cappuccino laut Text?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1c')">zwei Euro fünfzig</button>
+          <button class="mc-btn" onclick="mc(this,'right','lt1c')">drei Euro fünfzig</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1c')">vier Euro zwanzig</button>
+        </div>
+        <div class="fb" id="lt1c">✅ „Der Cappuccino kostet drei Euro fünfzig." = 3,50 €</div>
+      </div>
+
+      <div class="ex-box" data-module="lesetext">
+        <div class="ex-q">Was macht die Kollegin, bevor sie das Regal auffüllt?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1d')">Sie macht Kaffee.</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1d')">Sie öffnet die Kasse.</button>
+          <button class="mc-btn" onclick="mc(this,'right','lt1d')">Sie prüft das Mindesthaltbarkeitsdatum.</button>
+        </div>
+        <div class="fb" id="lt1d">✅ „Sie prüft zuerst das Mindesthaltbarkeitsdatum." — MHD zuerst!</div>
+      </div>
+
+      <div class="ex-box" data-module="lesetext">
+        <div class="ex-q">Wie bezahlt der LKW-Fahrer an der Tankstelle?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1e')">Er bezahlt bar.</button>
+          <button class="mc-btn" onclick="mc(this,'right','lt1e')">Er bezahlt mit der Karte.</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','lt1e')">Er bezahlt mit einer App.</button>
+        </div>
+        <div class="fb" id="lt1e">✅ „Er bezahlt mit der Karte." — mit + Dativ!</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">2</div><div><div class="ex-title">Grammatik im Text — Fälle erkennen</div><div class="ex-sub">Finde die Fälle im Lesetext</div></div></div>
+
+      <div class="ex-box" data-module="lesetext">
+        <div class="ex-q">Im Satz „Der Kassierer gibt <u>dem Fahrer</u> die Quittung" — in welchem Fall steht <em>dem Fahrer</em>?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','lt2a')">Nominativ</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','lt2a')">Akkusativ</button>
+          <button class="mc-btn" onclick="mc(this,'right','lt2a')">Dativ — Wem gibt er?</button>
+        </div>
+        <div class="fb" id="lt2a">✅ Dativ! „Wem gibt er die Quittung?" → dem Fahrer. der Fahrer → <strong>dem</strong> Fahrer.</div>
+      </div>
+
+      <div class="ex-box" data-module="lesetext">
+        <div class="ex-q">Im Satz „Er geht <u>zur Kasse</u>" — warum steht „zur" hier?</div>
+        <div class="mc-opts">
+          <button class="mc-btn" onclick="mc(this,'wrong','lt2b')">„zur" ist eine Akkusativ-Präposition.</button>
+          <button class="mc-btn" onclick="mc(this,'right','lt2b')">„zu" + „der" = „zur" → immer Dativ!</button>
+          <button class="mc-btn" onclick="mc(this,'wrong','lt2b')">„zur" gehört zum Nominativ.</button>
+        </div>
+        <div class="fb" id="lt2b">✅ Richtig! „zu" ist eine Dativ-Präposition. „zu + der Kasse" → „zur Kasse" (Kontraktion).</div>
+      </div>
+    </div>
+
+    <div class="ex-section">
+      <div class="ex-header"><div class="ex-num">3</div><div><div class="ex-title">Lückentext aus dem Text</div><div class="ex-sub">Fülle die Lücken aus dem Gedächtnis</div></div></div>
+      <div class="ex-box" data-module="lesetext">
+        <p style="font-size:14px;color:#2a2d3e;line-height:2.4;margin-bottom:12px">
+          1. Es ist <input class="blank-input" id="llt3a" placeholder="?"> Uhr morgens.<br>
+          2. Der Cappuccino kostet drei Euro <input class="blank-input" id="llt3b" placeholder="?">.<br>
+          3. Sie prüft zuerst das <input class="blank-input" id="llt3c" placeholder="?">.<br>
+          4. Der LKW-Fahrer bezahlt mit der <input class="blank-input" id="llt3d" placeholder="?">.<br>
+          5. Um <input class="blank-input" id="llt3e" placeholder="?"> Uhr endet die Schicht.
+        </p>
+        <button class="chk-btn" onclick="checkFill5('llt3a','sechs','llt3b','fünfzig','llt3c','mindesthaltbarkeitsdatum','llt3d','karte','llt3e','achtzehn','fb-llt3','lesetext')">Überprüfen</button>
+        <div class="fb" id="fb-llt3">✅ sechs · fünfzig · Mindesthaltbarkeitsdatum · Karte · achtzehn</div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /stu-main -->
+</div><!-- /screen-student -->
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA & CONFIG
+// ═══════════════════════════════════════════════════════
+const STUDENTS = ['Tansuulu','Zhumakadyr','Uyal','Daniel','Stambek','Gulshan'];
+const TEACHER_PASS = 'tankrast2026';
+const MODULES = ['kasse','kaffee','kueche','waren','tanken','wortschatz','grammatik','faelle','lesetext','zahlen'];
+const MODULE_LABELS = {kasse:'🧾 Kasse',kaffee:'☕ Kaffee',kueche:'🍳 Küche',waren:'📦 Waren',tanken:'⛽ Tanken',wortschatz:'📚 Wörter',grammatik:'📘 Grammatik',faelle:'🧩 Fälle',lesetext:'📖 Lesen',zahlen:'🔢 Zahlen'};
+const AVATARS = {Tansuulu:'🌸',Zhumakadyr:'🦅',Uyal:'🌊',Daniel:'🦁',Stambek:'⚡',Gulshan:'🌺'};
+const AVATAR_COLORS = {Tansuulu:'#c0392b',Zhumakadyr:'#2980b9',Uyal:'#27ae60',Daniel:'#f39c12',Stambek:'#8e44ad',Gulshan:'#e91e9f'};
+
+const BADGES = [
+  {id:'first_correct', icon:'⭐', name:'Erste Richtige', desc:'Erste richtige Antwort!', req: s => s.totalCorrect >= 1},
+  {id:'five_correct', icon:'🔥', name:'5 Richtig', desc:'5 richtige Antworten', req: s => s.totalCorrect >= 5},
+  {id:'ten_correct', icon:'💎', name:'10 Richtig', desc:'10 richtige Antworten', req: s => s.totalCorrect >= 10},
+  {id:'twenty_five', icon:'🏆', name:'25 Punkte', desc:'25 Punkte erreicht', req: s => s.points >= 25},
+  {id:'streak3', icon:'⚡', name:'3er Serie', desc:'3 richtig in Folge', req: s => s.streak >= 3},
+  {id:'streak5', icon:'🚀', name:'5er Serie', desc:'5 richtig in Folge', req: s => s.streak >= 5},
+  {id:'kasse_done', icon:'🧾', name:'Kassen-Profi', desc:'Kasse-Modul abgeschlossen', req: s => (s.modules.kasse||0) >= 5},
+  {id:'kaffee_done', icon:'☕', name:'Barista', desc:'Kaffee-Modul abgeschlossen', req: s => (s.modules.kaffee||0) >= 5},
+  {id:'kueche_done', icon:'🍳', name:'Küchen-Held', desc:'Küche-Modul abgeschlossen', req: s => (s.modules.kueche||0) >= 5},
+  {id:'faelle_done', icon:'🧩', name:'Grammatiker', desc:'Fälle-Lektion abgeschlossen', req: s => (s.modules.faelle||0) >= 5},
+  {id:'all_modules', icon:'🌟', name:'Allrounder', desc:'Alle Module gestartet', req: s => MODULES.every(m => (s.modules[m]||0) >= 1)},
+  {id:'fifty_pts', icon:'👑', name:'Top-Lerner', desc:'50 Punkte erreicht', req: s => s.points >= 50},
+  {id:'perfect_week', icon:'🎯', name:'Perfectionist', desc:'100 Punkte in einer Woche', req: s => s.points >= 100},
+];
+
+// Speaking data
+const SPEAK_PRICES = [
+  {num:'2,80 €', answer:'zwei Euro achtzig'},
+  {num:'3,50 €', answer:'drei Euro fünfzig'},
+  {num:'4,20 €', answer:'vier Euro zwanzig'},
+  {num:'5,00 €', answer:'fünf Euro'},
+  {num:'6,90 €', answer:'sechs Euro neunzig'},
+  {num:'8,40 €', answer:'acht Euro vierzig'},
+  {num:'0,80 €', answer:'achtzig Cent'},
+  {num:'1,20 €', answer:'ein Euro zwanzig'},
+];
+const SPEAK_LARGE = [
+  {num:'45,60 €', answer:'fünfundvierzig Euro sechzig'},
+  {num:'72,00 €', answer:'zweiundsiebzig Euro'},
+  {num:'88,40 €', answer:'achtundachtzig Euro vierzig'},
+  {num:'100,00 €', answer:'hundert Euro'},
+  {num:'53,90 €', answer:'dreiundfünfzig Euro neunzig'},
+  {num:'67,25 €', answer:'siebenundsechzig Euro fünfundzwanzig'},
+];
+const SPEAK_TIMES = [
+  {num:'6:00', answer:'sechs Uhr'},
+  {num:'7:30', answer:'halb acht'},
+  {num:'8:15', answer:'Viertel nach acht'},
+  {num:'9:45', answer:'Viertel vor zehn'},
+  {num:'12:00', answer:'zwölf Uhr'},
+  {num:'14:30', answer:'halb drei'},
+  {num:'17:00', answer:'siebzehn Uhr'},
+  {num:'22:15', answer:'Viertel nach zehn'},
+];
+const SPEAK_QTYS = [
+  {num:'12 Stück', answer:'zwölf Stück'},
+  {num:'24 Stück', answer:'vierundzwanzig Stück'},
+  {num:'36 Stück', answer:'sechsunddreißig Stück'},
+  {num:'48 Stück', answer:'achtundvierzig Stück'},
+  {num:'100 Stück', answer:'hundert Stück'},
+  {num:'15 Liter', answer:'fünfzehn Liter'},
+  {num:'50 Liter', answer:'fünfzig Liter'},
+  {num:'3 Kisten', answer:'drei Kisten'},
+];
+
+// Sort exercises
+const SORT_DATA = {
+  kasse1: 'Das macht zusammen acht Euro fünfzig.',
+  kaffee1: 'Möchten Sie den Kaffee zum Mitnehmen oder zum Hier-Trinken?',
+  kueche1: 'Bitte nehmen Sie Platz — Ihre Bestellung kommt in zehn Minuten.',
+  waren1: 'Alte Ware nach vorne und neue Ware nach hinten stellen.',
+  tanken1: 'Die Luftpumpe ist rechts neben der Waschanlage.',
+};
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let currentUser = null;   // student name
+let currentRole = null;   // 'student' or 'teacher'
+let totalScored = 0, correctScored = 0;
+
+function getStorage() {
+  try { return JSON.parse(localStorage.getItem('tr_data') || '{}'); } catch(e){ return {}; }
+}
+function saveStorage(d) {
+  try { localStorage.setItem('tr_data', JSON.stringify(d)); } catch(e){}
+}
+function getStudentData(name) {
+  const d = getStorage();
+  if (!d.students) d.students = {};
+  if (!d.students[name]) d.students[name] = {points:0,totalCorrect:0,totalWrong:0,streak:0,maxStreak:0,badges:[],modules:{},answered:{}};
+  if (!d.students[name].modules) d.students[name].modules = {};
+  if (!d.students[name].answered) d.students[name].answered = {};
+  return d;
+}
+function saveStudentData(name, data) {
+  const d = getStorage();
+  if (!d.students) d.students = {};
+  d.students[name] = data;
+  saveStorage(d);
+}
+function getCodes() {
+  const d = getStorage();
+  return d.codes || [];
+}
+function saveCodes(codes) {
+  const d = getStorage();
+  d.codes = codes;
+  saveStorage(d);
+}
+
+// ═══════════════════════════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════════════════════════
+function switchLoginTab(tab) {
+  document.querySelectorAll('.ltab').forEach((b,i)=>b.classList.toggle('active',[0,1][i]===(tab==='student'?0:1)));
+  document.getElementById('login-student').style.display = tab==='student'?'':'none';
+  document.getElementById('login-teacher').style.display = tab==='teacher'?'':'none';
+}
+function loginStudent() {
+  const name = document.getElementById('student-name-sel').value;
+  const code = document.getElementById('student-code-input').value.trim().toUpperCase();
+  const err = document.getElementById('login-err-student');
+  if (!name) { err.style.display='block'; err.textContent='❌ Bitte deinen Namen wählen!'; return; }
+  const codes = getCodes();
+  if (!codes.find(c=>c.code===code)) { err.style.display='block'; err.textContent='❌ Falscher Wochenkode. Frag deinen Lehrer!'; return; }
+  err.style.display='none';
+  currentUser = name;
+  currentRole = 'student';
+  showScreen('student');
+  initStudentApp();
+}
+function loginTeacher() {
+  const pass = document.getElementById('teacher-pass-input').value;
+  const err = document.getElementById('login-err-teacher');
+  if (pass !== TEACHER_PASS) { err.style.display='block'; return; }
+  err.style.display='none';
+  currentRole = 'teacher';
+  showScreen('teacher');
+  initTeacherDashboard();
+}
+function logout() {
+  currentUser = null; currentRole = null;
+  document.getElementById('student-code-input').value='';
+  document.getElementById('teacher-pass-input').value='';
+  showScreen('login');
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+}
+function showStab(name) {
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.snav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('stab-'+name).classList.add('active');
+  const order = ['home','kasse','kaffee','kueche','waren','tanken','wortschatz','grammatik','faelle','lesetext','zahlen'];
+  const idx = order.indexOf(name);
+  if(idx>=0) document.querySelectorAll('.snav-btn')[idx].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='zahlen') buildSpeakCards();
+}
+
+// ═══════════════════════════════════════════════════════
+//  STUDENT APP INIT
+// ═══════════════════════════════════════════════════════
+function initStudentApp() {
+  const d = getStorage();
+  const wk = (getCodes()[0]||{}).desc || '—';
+  document.getElementById('stu-welcome').textContent = `Willkommen, ${currentUser}!`;
+  document.getElementById('stu-week-label').textContent = wk;
+  updateStudentHeader();
+  buildMiniLeaderboard();
+  buildBadgesDisplay();
+  buildModuleOverview();
+  initSortExercises();
+}
+function updateStudentHeader() {
+  const d = getStudentData(currentUser);
+  const s = d.students[currentUser];
+  document.getElementById('stu-pts-display').textContent = s.points;
+  document.getElementById('d-pts').textContent = s.points;
+  document.getElementById('d-right').textContent = s.totalCorrect;
+  document.getElementById('d-wrong').textContent = s.totalWrong;
+  document.getElementById('stu-streak-display').textContent = `🔥 ${s.streak}`;
+}
+function buildMiniLeaderboard() {
+  const d = getStorage();
+  const students = d.students || {};
+  const sorted = STUDENTS.map(name=>({name,pts:(students[name]||{}).points||0})).sort((a,b)=>b.pts-a.pts);
+  const rankEmoji = ['🥇','🥈','🥉','4.','5.','6.'];
+  const html = sorted.map((s,i)=>`
+    <div class="mlb-row ${s.name===currentUser?'me':''}">
+      <div class="mlb-rank">${rankEmoji[i]}</div>
+      <div class="mlb-avatar">${AVATARS[s.name]||'👤'}</div>
+      <div class="mlb-name">${s.name}${s.name===currentUser?' (Du)':''}</div>
+      <div class="mlb-pts">⭐ ${s.pts}</div>
+    </div>`).join('');
+  document.getElementById('mini-lb-body').innerHTML = html;
+}
+function buildBadgesDisplay() {
+  const d = getStudentData(currentUser);
+  const s = d.students[currentUser];
+  const earned = s.badges || [];
+  const html = BADGES.map(b=>`
+    <div class="badge-card ${earned.includes(b.id)?'earned':'locked'}">
+      <div class="bi">${b.icon}</div>
+      <div class="bn">${b.name}</div>
+    </div>`).join('');
+  document.getElementById('badges-display').innerHTML = html;
+}
+function buildModuleOverview() {
+  const d = getStudentData(currentUser);
+  const s = d.students[currentUser];
+  const html = MODULES.map(m=>{
+    const done = s.modules[m]||0;
+    const pct = Math.min(100,Math.round(done/5*100));
+    return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px;cursor:pointer" onclick="showStab('${m}')">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:13px;font-weight:500">${MODULE_LABELS[m]}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">${done}/5+</span>
+      </div>
+      <div class="prog-wrap" style="margin-bottom:0"><div class="prog-bar" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('module-overview').innerHTML = html;
+}
+function checkNewBadges(studentData) {
+  const s = studentData;
+  const earned = s.badges||[];
+  const newBadges = [];
+  BADGES.forEach(b=>{
+    if(!earned.includes(b.id) && b.req(s)) {
+      earned.push(b.id);
+      newBadges.push(b);
+    }
+  });
+  s.badges = earned;
+  return newBadges;
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCORE ENGINE
+// ═══════════════════════════════════════════════════════
+let rewardQueue = [];
+let rewardShowing = false;
+const REWARD_MSGS = [
+  {emoji:'⭐',title:'Ausgezeichnet!',msg:'Perfekte Antwort!'},
+  {emoji:'🔥',title:'Super!',msg:'Weiter so!'},
+  {emoji:'🎯',title:'Treffer!',msg:'Genau richtig!'},
+  {emoji:'🚀',title:'Fantastisch!',msg:'Du lernst schnell!'},
+  {emoji:'💎',title:'Brilliant!',msg:'Top-Leistung!'},
+  {emoji:'🏆',title:'Champion!',msg:'Unglaublich gut!'},
+];
+function awardPoints(pts, module) {
+  if(!currentUser) return;
+  const d = getStudentData(currentUser);
+  const s = d.students[currentUser];
+  s.points = (s.points||0) + pts;
+  s.totalCorrect = (s.totalCorrect||0) + 1;
+  s.streak = (s.streak||0) + 1;
+  s.maxStreak = Math.max(s.maxStreak||0, s.streak);
+  if(module) s.modules[module] = (s.modules[module]||0) + 1;
+  const newBadges = checkNewBadges(s);
+  saveStudentData(currentUser, s);
+  updateStudentHeader();
+  buildMiniLeaderboard();
+  buildBadgesDisplay();
+  buildModuleOverview();
+  // update prog bar
+  if(module) {
+    const pb = document.getElementById('prog-'+module);
+    if(pb) pb.style.width = Math.min(100,((s.modules[module]||0)/8*100))+'%';
+  }
+  // reward
+  const rm = REWARD_MSGS[Math.floor(Math.random()*REWARD_MSGS.length)];
+  showReward(rm.emoji, rm.title, rm.msg, pts, newBadges);
+  spawnConfetti();
+}
+function penalizeWrong() {
+  if(!currentUser) return;
+  const d = getStudentData(currentUser);
+  const s = d.students[currentUser];
+  s.totalWrong = (s.totalWrong||0) + 1;
+  s.streak = 0;
+  saveStudentData(currentUser, s);
+  updateStudentHeader();
+}
+function showReward(emoji, title, msg, pts, newBadges) {
+  rewardQueue.push({emoji,title,msg,pts,newBadges});
+  if(!rewardShowing) nextReward();
+}
+function nextReward() {
+  if(!rewardQueue.length){rewardShowing=false;return;}
+  rewardShowing = true;
+  const r = rewardQueue.shift();
+  document.getElementById('reward-emoji').textContent = r.emoji;
+  document.getElementById('reward-title').textContent = r.title;
+  const badgeStr = r.newBadges&&r.newBadges.length ? ` 🎖 Neues Abzeichen: ${r.newBadges.map(b=>b.icon+' '+b.name).join(', ')}` : '';
+  document.getElementById('reward-msg').textContent = r.msg + badgeStr;
+  document.getElementById('reward-points').textContent = `+${r.pts} Punkte`;
+  document.getElementById('reward-popup').classList.add('show');
+}
+function closeReward() {
+  document.getElementById('reward-popup').classList.remove('show');
+  setTimeout(nextReward, 300);
+}
+function spawnConfetti() {
+  const colors = ['#ff6b35','#ffd166','#06d6a0','#4895ef','#f72585'];
+  const c = document.getElementById('confetti-container');
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};width:${8+Math.random()*8}px;height:${8+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-delay:${Math.random()*0.5}s;animation-duration:${2+Math.random()}s`;
+    c.appendChild(p);
+    setTimeout(()=>p.remove(),3000);
+  }
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════════════
+//  EXERCISE ENGINE
+// ═══════════════════════════════════════════════════════
+function mc(btn, result, fbId) {
+  const opts = btn.closest('.mc-opts').querySelectorAll('.mc-btn');
+  if([...opts].some(o=>o.classList.contains('correct')||o.classList.contains('wrong'))) return;
+  const correct = result==='right';
+  btn.classList.add(correct?'correct':'wrong');
+  opts.forEach(o=>o.disabled=true);
+  const fb = document.getElementById(fbId);
+  const module = btn.closest('[data-module]')?.dataset.module;
+  if(fb){ fb.classList.add('show', correct?'ok':'no'); if(!correct) fb.textContent='❌ Leider falsch. '+fb.textContent.replace('✅ ','').replace('⚠️ ',''); }
+  if(correct){ awardPoints(10, module); }
+  else { penalizeWrong(); showToast('❌ Nicht ganz — schau die Erklärung an.'); }
+}
+
+function checkFill1(id, answer, fbId, module) {
+  const inp = document.getElementById(id);
+  if(inp.classList.contains('ok')) return;
+  const val = inp.value.trim().toLowerCase().replace(/[.,!?]/g,'');
+  const ans = answer.toLowerCase().replace(/[.,!?]/g,'');
+  const ok = val===ans || val.replace(/\s+/g,'')===ans.replace(/\s+/g,'');
+  inp.classList.remove('ok','no'); inp.classList.add(ok?'ok':'no');
+  const fb = document.getElementById(fbId);
+  if(fb){ fb.classList.add('show', ok?'ok':'no'); if(!ok) fb.textContent='❌ Richtige Antwort: '+answer; }
+  if(ok){ awardPoints(8, module); }
+  else { penalizeWrong(); }
+}
+
+function checkFill4(id1,a1,id2,a2,id3,a3,id4,a4,fbId,module) {
+  const pairs=[[id1,a1],[id2,a2],[id3,a3],[id4,a4]];
+  let allOk=true;
+  pairs.forEach(([id,ans])=>{
+    if(id==='x') return;
+    const inp=document.getElementById(id); if(!inp) return;
+    const ok=inp.value.trim().toLowerCase().replace(/[.,!?]/g,'')===ans.toLowerCase();
+    inp.classList.remove('ok','no'); inp.classList.add(ok?'ok':'no');
+    if(!ok) allOk=false;
+  });
+  const fb=document.getElementById(fbId);
+  if(fb){ fb.classList.add('show', allOk?'ok':'no'); }
+  if(allOk){ awardPoints(15, module); }
+  else { penalizeWrong(); }
+}
+
+function checkFill5(id1,a1,id2,a2,id3,a3,id4,a4,id5,a5,fbId,module) {
+  const pairs=[[id1,a1],[id2,a2],[id3,a3],[id4,a4],[id5,a5]];
+  let allOk=true;
+  pairs.forEach(([id,ans])=>{
+    const inp=document.getElementById(id); if(!inp) return;
+    const ok=inp.value.trim().toLowerCase().replace(/[.,!?]/g,'')===ans.toLowerCase();
+    inp.classList.remove('ok','no'); inp.classList.add(ok?'ok':'no');
+    if(!ok) allOk=false;
+  });
+  const fb=document.getElementById(fbId);
+  if(fb){ fb.classList.add('show', allOk?'ok':'no'); }
+  if(allOk){ awardPoints(18, module); }
+  else { penalizeWrong(); }
+}
+
+function checkSelects(ids, answers, fbId, module) {
+  let allOk = true;
+  ids.forEach((id,i)=>{
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    const ok = sel.value.toLowerCase() === answers[i].toLowerCase();
+    sel.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+    if(!ok) allOk = false;
+  });
+  const fb = document.getElementById(fbId);
+  if(fb){ fb.classList.add('show', allOk?'ok':'no'); }
+  if(allOk){ awardPoints(15, module); }
+  else { penalizeWrong(); }
+}
+
+function checkSelectSingle(id, answer, fbId, module) {
+  const sel = document.getElementById(id);
+  if(!sel) return;
+  const ok = sel.value.toLowerCase() === answer.toLowerCase();
+  sel.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  sel.style.background = ok ? '#e6f9f3' : '#fdf0f1';
+  sel.disabled = true;
+  const fb = document.getElementById(fbId);
+  if(fb){ fb.classList.add('show', ok?'ok':'no'); if(!ok) fb.textContent = '❌ Richtige Antwort: ' + answer; }
+  if(ok){ awardPoints(10, module); }
+  else { penalizeWrong(); }
+}
+
+// MATCH ENGINE
+const matchState = {};
+function matchClick(el, gid) {
+  if(el.classList.contains('matched')) return;
+  if(!matchState[gid]) matchState[gid] = {sel:null, count:0, total:el.closest('.match-wrap').querySelectorAll('[data-pair]').length/2};
+  const state = matchState[gid];
+  const module = el.closest('[data-module]')?.dataset.module;
+  if(state.sel===el){ el.classList.remove('selected'); state.sel=null; return; }
+  if(!state.sel){ state.sel=el; el.classList.add('selected'); return; }
+  const prev = state.sel;
+  const ok = prev.dataset.pair===el.dataset.pair;
+  if(ok){
+    prev.classList.remove('selected'); prev.classList.add('matched');
+    el.classList.add('matched'); state.sel=null; state.count++;
+    awardPoints(8, module);
+    if(state.count>=state.total){
+      const fb = document.getElementById('fb-'+gid);
+      if(fb){ fb.textContent='🎉 Alle Paare richtig gefunden!'; fb.classList.add('show','ok'); }
+    }
+  } else {
+    el.classList.add('wrong-match'); prev.classList.add('wrong-match');
+    setTimeout(()=>{el.classList.remove('wrong-match','selected');prev.classList.remove('wrong-match','selected');},600);
+    state.sel=null;
+    penalizeWrong(); showToast('❌ Diese Paare passen nicht zusammen.');
+  }
+}
+
+// SORT / WORD ORDER
+const sortState = {};
+function initSortExercises() {
+  Object.keys(SORT_DATA).forEach(key => buildSort(key));
+}
+function buildSort(key) {
+  const sentence = SORT_DATA[key];
+  const words = sentence.replace(/[.!?—]/g,' ').split(/\s+/).filter(w=>w.length>0);
+  const shuffled = [...words].sort(()=>Math.random()-.5);
+  sortState[key] = {placed:[]};
+  const area = document.getElementById('sort-'+key);
+  const src = document.getElementById('src-'+key);
+  if(!area||!src) return;
+  area.innerHTML=''; src.innerHTML='';
+  shuffled.forEach(word=>{
+    const chip = document.createElement('div');
+    chip.className = 'word-chip';
+    chip.textContent = word;
+    chip.onclick = () => moveToArea(chip, key);
+    src.appendChild(chip);
+  });
+  area.addEventListener('click', e=>{
+    if(e.target.classList.contains('word-chip') && e.target.classList.contains('placed')){
+      moveToSource(e.target, key);
+    }
+  });
+}
+function moveToArea(chip, key) {
+  const area = document.getElementById('sort-'+key);
+  chip.classList.add('placed');
+  chip.onclick = null;
+  area.appendChild(chip);
+}
+function moveToSource(chip, key) {
+  const src = document.getElementById('src-'+key);
+  chip.classList.remove('placed');
+  chip.onclick = () => moveToArea(chip, key);
+  src.appendChild(chip);
+}
+function resetSort(key) {
+  buildSort(key);
+  const fb = document.getElementById('fb-sort-'+key);
+  if(fb){ fb.classList.remove('show','ok','no'); }
+}
+function checkSort(key, expected, fbId, module) {
+  const area = document.getElementById('sort-'+key);
+  if(!area) return;
+  const chips = [...area.querySelectorAll('.word-chip')];
+  const placed = chips.map(c=>c.textContent).join(' ');
+  const exp = expected.replace(/[.!?—]/g,' ').split(/\s+/).filter(w=>w.length>0).join(' ');
+  const ok = placed.toLowerCase()===exp.toLowerCase();
+  const fb = document.getElementById(fbId);
+  if(fb){ fb.classList.add('show', ok?'ok':'no'); if(!ok) fb.textContent='❌ Richtige Reihenfolge: '+expected; }
+  if(ok){ awardPoints(15, module); }
+  else { penalizeWrong(); }
+}
+
+// SPEAKING CARDS
+function buildSpeakCards() {
+  renderSpeakGrid('speak-prices', SPEAK_PRICES, 'zahlen');
+  renderSpeakGrid('speak-large', SPEAK_LARGE, 'zahlen');
+  renderSpeakGrid('speak-times', SPEAK_TIMES, 'zahlen');
+  renderSpeakGrid('speak-quantities', SPEAK_QTYS, 'zahlen');
+}
+function renderSpeakGrid(containerId, data, module) {
+  const container = document.getElementById(containerId);
+  if(!container||container.children.length>0) return;
+  data.forEach((item, i)=>{
+    const id = `speak-${containerId}-${i}`;
+    const div = document.createElement('div');
+    div.className = 'speak-card';
+    div.innerHTML = `
+      <div class="speak-number">${item.num}</div>
+      <div class="speak-context">Lies laut vor! 🗣️</div>
+      <div class="speak-reveal" id="${id}-reveal" onclick="revealAnswer('${id}')">Lösung anzeigen 👁️</div>
+      <div class="speak-btns" id="${id}-btns" style="display:none">
+        <button class="speak-btn yes" onclick="speakYes('${id}','${module}')">✅ Richtig gesagt</button>
+        <button class="speak-btn no2" onclick="speakNo('${id}')">❌ Nochmal üben</button>
+      </div>
+    `;
+    container.appendChild(div);
+    // Store answer
+    div.dataset.answer = item.answer;
+  });
+}
+function revealAnswer(id) {
+  const reveal = document.getElementById(id+'-reveal');
+  const btns = document.getElementById(id+'-btns');
+  if(!reveal||reveal.classList.contains('revealed')) return;
+  const card = reveal.closest('.speak-card');
+  reveal.textContent = card.dataset.answer;
+  reveal.classList.add('revealed');
+  btns.style.display='flex';
+}
+function speakYes(id, module) {
+  const card = document.getElementById(id+'-reveal').closest('.speak-card');
+  card.style.border = '2px solid var(--green)';
+  const btns = document.getElementById(id+'-btns');
+  btns.innerHTML = '<div style="color:var(--green);font-weight:600;text-align:center;padding:8px">✅ Gut gemacht! +5 Punkte</div>';
+  awardPoints(5, module);
+}
+function speakNo(id) {
+  const reveal = document.getElementById(id+'-reveal');
+  const btns = document.getElementById(id+'-btns');
+  const card = reveal.closest('.speak-card');
+  card.style.border = '2px solid var(--red)';
+  reveal.classList.remove('revealed');
+  reveal.textContent = 'Lösung anzeigen 👁️';
+  btns.style.display='none';
+  penalizeWrong();
+  showToast('Versuche es nochmal! Übe weiter.');
+}
+
+// ═══════════════════════════════════════════════════════
+//  TEACHER DASHBOARD
+// ═══════════════════════════════════════════════════════
+function initTeacherDashboard() {
+  renderCodes();
+  renderLeaderboard();
+  renderStudentGrid();
+  renderModuleTable();
+  updateTeacherStats();
+}
+function updateTeacherStats() {
+  const d = getStorage();
+  const students = d.students||{};
+  let totalPts=0,totalRight=0,totalWrong=0;
+  Object.values(students).forEach(s=>{totalPts+=(s.points||0);totalRight+=(s.totalCorrect||0);totalWrong+=(s.totalWrong||0);});
+  document.getElementById('t-total-pts').textContent = totalPts;
+  document.getElementById('t-total-correct').textContent = totalRight;
+  document.getElementById('t-total-wrong').textContent = totalWrong;
+  const codes = getCodes();
+  document.getElementById('t-active-week').textContent = codes.length>0?codes[codes.length-1].code:'—';
+}
+function addWeekCode() {
+  const code = document.getElementById('new-code-input').value.trim().toUpperCase();
+  const desc = document.getElementById('new-code-desc').value.trim();
+  if(!code){ showToast('⚠️ Code eingeben!'); return; }
+  const codes = getCodes();
+  if(codes.find(c=>c.code===code)){ showToast('⚠️ Code existiert bereits!'); return; }
+  codes.push({code, desc: desc||code, created: new Date().toISOString()});
+  saveCodes(codes);
+  document.getElementById('new-code-input').value='';
+  document.getElementById('new-code-desc').value='';
+  renderCodes();
+  updateTeacherStats();
+  showToast(`✅ Code "${code}" erstellt!`);
+}
+function deleteCode(code) {
+  if(!confirm(`Code "${code}" löschen?`)) return;
+  saveCodes(getCodes().filter(c=>c.code!==code));
+  renderCodes();
+  updateTeacherStats();
+}
+function renderCodes() {
+  const codes = getCodes();
+  const el = document.getElementById('codes-display');
+  if(!codes.length){ el.innerHTML='<span style="color:var(--muted);font-size:13px">Noch keine Codes erstellt.</span>'; return; }
+  el.innerHTML = codes.map(c=>`
+    <div class="code-tag">
+      <span class="ct-label">${c.desc}</span>
+      <span class="ct-val">${c.code}</span>
+      <button class="ct-del" onclick="deleteCode('${c.code}')" title="Löschen">×</button>
+    </div>`).join('');
+}
+function resetAllScores() {
+  if(!confirm('Alle Punkte und Fortschritte ALLER Schüler zurücksetzen? Das kann nicht rückgängig gemacht werden!')) return;
+  const d = getStorage();
+  d.students = {};
+  saveStorage(d);
+  initTeacherDashboard();
+  showToast('✅ Alle Punkte zurückgesetzt.');
+}
+function renderLeaderboard() {
+  const d = getStorage();
+  const students = d.students||{};
+  const sorted = STUDENTS.map((name,i)=>{
+    const s = students[name]||{points:0,totalCorrect:0,totalWrong:0,badges:[],modules:{}};
+    return {name,rank:0,...s};
+  }).sort((a,b)=>b.points-a.points);
+  const rankClass = ['rank-1','rank-2','rank-3','rank-other','rank-other','rank-other'];
+  const rankLabel = ['🥇','🥈','🥉','4','5','6'];
+  const el = document.getElementById('leaderboard-body');
+  el.innerHTML = sorted.map((s,i)=>{
+    const modDone = MODULES.filter(m=>(s.modules||{})[m]>0).length;
+    const earned = (s.badges||[]);
+    const badgePills = earned.slice(0,3).map(bid=>{
+      const b = BADGES.find(x=>x.id===bid);
+      return b ? `<span class="badge-pill gold">${b.icon}</span>` : '';
+    }).join('');
+    const pct = s.totalCorrect+s.totalWrong > 0 ? Math.round(s.totalCorrect/(s.totalCorrect+s.totalWrong)*100) : 0;
+    return `<div class="lb-row ${rankClass[i]}">
+      <div><div class="rank-badge">${rankLabel[i]}</div></div>
+      <div class="lb-name">
+        <div>${AVATARS[s.name]||'👤'} ${s.name}</div>
+        <div class="badges">${badgePills}</div>
+      </div>
+      <div class="lb-num yellow">${s.points||0}</div>
+      <div class="lb-num green">${s.totalCorrect||0}</div>
+      <div class="lb-num red">${s.totalWrong||0}</div>
+      <div class="lb-num blue">${modDone}/10</div>
+    </div>`;
+  }).join('');
+}
+function renderStudentGrid() {
+  const d = getStorage();
+  const students = d.students||{};
+  const el = document.getElementById('student-grid');
+  el.innerHTML = STUDENTS.map(name=>{
+    const s = students[name]||{points:0,totalCorrect:0,totalWrong:0,streak:0,badges:[],modules:{}};
+    const total = (s.totalCorrect||0)+(s.totalWrong||0);
+    const acc = total>0?Math.round((s.totalCorrect||0)/total*100):0;
+    const modDone = MODULES.filter(m=>(s.modules||{})[m]>0).length;
+    return `<div class="student-card">
+      <div class="sc-top">
+        <div class="sc-avatar" style="background:${AVATAR_COLORS[name]}22;border:2px solid ${AVATAR_COLORS[name]}">${AVATARS[name]||'👤'}</div>
+        <div class="sc-info"><h3>${name}</h3><p>${(s.badges||[]).length} Abzeichen · ${modDone}/10 Module</p></div>
+      </div>
+      <div class="sc-bars">
+        <div class="sc-bar-wrap"><span>⭐</span><div class="sc-bar-bg"><div class="sc-bar-fill" style="width:${Math.min(100,(s.points||0)/1*1)}%;background:var(--yellow)"></div></div><span class="sc-bar-val" style="color:var(--yellow)">${s.points||0}</span></div>
+        <div class="sc-bar-wrap"><span>✅</span><div class="sc-bar-bg"><div class="sc-bar-fill" style="width:${acc}%;background:var(--green)"></div></div><span class="sc-bar-val" style="color:var(--green)">${acc}%</span></div>
+        <div class="sc-bar-wrap"><span>🔥</span><div class="sc-bar-bg"><div class="sc-bar-fill" style="width:${Math.min(100,(s.maxStreak||0)*10)}%;background:var(--orange)"></div></div><span class="sc-bar-val" style="color:var(--orange)">${s.maxStreak||0}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderModuleTable() {
+  const d = getStorage();
+  const students = d.students||{};
+  const el = document.getElementById('module-table-body');
+  el.innerHTML = STUDENTS.map(name=>{
+    const s = students[name]||{modules:{}};
+    const cells = MODULES.map(m=>{
+      const done = (s.modules||{})[m]||0;
+      const pct = Math.min(100,Math.round(done/8*100));
+      const color = done>=5?'var(--green)':done>=2?'var(--yellow)':'var(--muted)';
+      return `<td><div style="display:flex;align-items:center;gap:6px">
+        <div class="prog-mini"><div class="prog-mini-fill" style="width:${pct}%;background:${color}"></div></div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${color}">${done}</span>
+      </div></td>`;
+    }).join('');
+    return `<tr><td style="font-weight:600">${AVATARS[name]||''} ${name}</td>${cells}</tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  WEEK CODE MANAGER
+// ═══════════════════════════════════════════════════════
+// Pre-create a default code so teacher can share immediately
+(function initDefaultCode(){
+  const codes = getCodes();
+  if(!codes.length){ saveCodes([{code:'WOCHE-01',desc:'Woche 1 — Start',created:new Date().toISOString()}]); }
+})();
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', ()=>{ showScreen('login'); });
+
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
